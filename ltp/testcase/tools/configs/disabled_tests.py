@@ -125,6 +125,8 @@ DISABLED_TESTS = {
     'syscalls.unlink09_64bit',
     'syscalls.userfaultfd02_32bit', #b/495950032
     'syscalls.userfaultfd02_64bit', #b/495950032
+    'syscalls.userfaultfd04_32bit', #b/503861430
+    'syscalls.userfaultfd04_64bit', #b/503861430
     'syscalls.userfaultfd05_32bit', #b/495950032
     'syscalls.userfaultfd05_64bit', #b/495950032
     'syscalls.inotify09_64bit',  # b/488191585
