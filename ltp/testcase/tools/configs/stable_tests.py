@@ -1661,8 +1661,8 @@ STABLE_TESTS = {
     'syscalls.ioctl09_64bit': False,
     'syscalls.ioctl10_32bit': False,  # b/465347115
     'syscalls.ioctl10_64bit': False,  # b/463615017
-    'syscalls.ioctl_getlbmd01_32bit': True,
-    'syscalls.ioctl_getlbmd01_64bit': True,
+    'syscalls.ioctl_getlbmd01_32bit': False,  # b/513428636
+    'syscalls.ioctl_getlbmd01_64bit': False,  # b/513428636
     'syscalls.ioctl_ficlone01_32bit': False,
     'syscalls.ioctl_ficlone01_64bit': False,
     'syscalls.ioctl_ficlone02_32bit': False,
