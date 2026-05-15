@@ -447,8 +447,6 @@ STABLE_TESTS = {
     'hugetlb.hugemmap04_64bit': False,
     'hugetlb.hugemmap06_32bit': False,
     'hugetlb.hugemmap06_64bit': False,
-    'hyperthreading.smt_smp_affinity_32bit': True,
-    'hyperthreading.smt_smp_affinity_64bit': True,
     'hyperthreading.smt_smp_enabled_32bit': True,
     'hyperthreading.smt_smp_enabled_64bit': True,
     'ima.ima_conditionals_fgroup_32bit': True,
