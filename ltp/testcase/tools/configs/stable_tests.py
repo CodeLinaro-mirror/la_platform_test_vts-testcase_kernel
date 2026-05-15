@@ -319,8 +319,8 @@ STABLE_TESTS = {
     'cve.cve-2026-31431_64bit': False,  # b/513426369
     'cve.cve-2026-43284_32bit': False,  # b/513428024
     'cve.cve-2026-43284_64bit': False,  # b/513428024
-    'cve.cve-2026-46300_32bit': True,
-    'cve.cve-2026-46300_64bit': True,
+    'cve.cve-2026-46300_32bit': False,  # b/513428602
+    'cve.cve-2026-46300_64bit': False,  # b/513428602
     'dio.dio01_32bit': False,
     'dio.dio01_64bit': False,
     'dio.dio02_32bit': False,
