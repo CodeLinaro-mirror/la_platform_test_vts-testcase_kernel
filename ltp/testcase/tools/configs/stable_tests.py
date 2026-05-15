@@ -1068,8 +1068,8 @@ STABLE_TESTS = {
     'syscalls.fanotify23_64bit': False,
     'syscalls.fanotify24_32bit': False,
     'syscalls.fanotify24_64bit': False,
-    'syscalls.fanotify25_32bit': True,
-    'syscalls.fanotify25_64bit': True,
+    'syscalls.fanotify25_32bit': False,  # b/513430454
+    'syscalls.fanotify25_64bit': False,  # b/513430454
     'syscalls.fchdir01_32bit': True,
     'syscalls.fchdir01_64bit': True,
     'syscalls.fchdir02_32bit': True,
