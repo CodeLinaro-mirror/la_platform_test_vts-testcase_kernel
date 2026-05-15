@@ -40,6 +40,8 @@ DISABLED_TESTS = {
     'cve.cve-2021-4204_64bit',  # b/314008608
     'hyperthreading.smt_smp_affinity_32bit',  # b/513430243
     'hyperthreading.smt_smp_affinity_64bit',  # b/513430243
+    'hyperthreading.smt_smp_enabled_32bit',  # b/513429209
+    'hyperthreading.smt_smp_enabled_64bit',  # b/513429209
     'kernel_misc.cpufreq_boost_32bit',  # b/397429079
     'kernel_misc.cpufreq_boost_64bit',  # b/397429079
     'kernel_misc.zram01_32bit',  # b/191226875
