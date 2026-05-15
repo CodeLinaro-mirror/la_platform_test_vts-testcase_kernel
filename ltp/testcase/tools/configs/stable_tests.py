@@ -3256,8 +3256,8 @@ STABLE_TESTS = {
     'timers.timer_settime02_64bit': False,
     'timers.timer_settime03_32bit': False,
     'timers.timer_settime03_64bit': False,
-    'tracing.fanotify25_32bit': True,
-    'tracing.fanotify25_64bit': True,
+    'tracing.fanotify25_32bit': False,  # b/513431165
+    'tracing.fanotify25_64bit': False,  # b/513431165
     'tracing.ftrace_regression02_32bit': False,
     'tracing.ftrace_regression02_64bit': False,
     'tracing.pt_disable_branch_32bit': False,
