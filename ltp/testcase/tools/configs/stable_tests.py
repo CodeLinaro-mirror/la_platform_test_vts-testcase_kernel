@@ -2508,7 +2508,6 @@ STABLE_TESTS = {
     'syscalls.sched_rr_get_interval03_64bit': True,
     'syscalls.sched_setaffinity01_32bit': True,
     'syscalls.sched_setaffinity01_64bit': True,
-    'syscalls.sched_setattr01_64bit': True,
     'syscalls.sched_setparam01_32bit': True,
     'syscalls.sched_setparam01_64bit': True,
     'syscalls.sched_setparam02_32bit': True,
