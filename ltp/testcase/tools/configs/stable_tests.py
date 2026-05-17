@@ -930,8 +930,6 @@ STABLE_TESTS = {
     'syscalls.epoll_ctl04_64bit': True,
     'syscalls.epoll_ctl05_32bit': True,
     'syscalls.epoll_ctl05_64bit': True,
-    'syscalls.epoll_pwait05_32bit': False,
-    'syscalls.epoll_pwait05_64bit': False,
     'syscalls.epoll_wait01_32bit': True,
     'syscalls.epoll_wait01_64bit': True,
     'syscalls.epoll_wait02_32bit': True,
