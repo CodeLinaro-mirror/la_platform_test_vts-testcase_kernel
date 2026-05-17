@@ -2107,8 +2107,6 @@ STABLE_TESTS = {
     'syscalls.openat202_64bit': False,
     'syscalls.openat203_32bit': False,
     'syscalls.openat203_64bit': False,
-    'syscalls.pathconf01_32bit': False,
-    'syscalls.pathconf01_64bit': False,
     'syscalls.pause01_32bit': True,
     'syscalls.pause01_64bit': True,
     'syscalls.pause02_32bit': True,
