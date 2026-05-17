@@ -119,6 +119,8 @@ DISABLED_TESTS = {
     'syscalls.rt_sigtimedwait01_32bit',  # b/191247810
     'syscalls.sched_getattr01_32bit',  # b/514014078
     'syscalls.sched_getattr01_64bit',  # b/514014078
+    'syscalls.sched_getattr02_32bit',  # b/514013919
+    'syscalls.sched_getattr02_64bit',  # b/514013919
     'syscalls.sched_setattr01_32bit',  # b/514013783
     'syscalls.sched_setattr01_64bit',  # b/514013783
     'syscalls.semctl09_32bit',  # b/191227035

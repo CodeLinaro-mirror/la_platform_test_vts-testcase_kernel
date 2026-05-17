@@ -2489,8 +2489,6 @@ STABLE_TESTS = {
     'syscalls.sched_get_priority_min02_64bit': True,
     'syscalls.sched_getaffinity01_32bit': True,
     'syscalls.sched_getaffinity01_64bit': True,
-    'syscalls.sched_getattr02_32bit': True,
-    'syscalls.sched_getattr02_64bit': True,
     'syscalls.sched_getparam01_32bit': True,
     'syscalls.sched_getparam01_64bit': True,
     'syscalls.sched_getparam02_32bit': True,
