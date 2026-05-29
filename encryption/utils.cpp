@@ -57,6 +57,7 @@ enum KdfVariant {
   KDF_VARIANT_KDF3 = 2,
   KDF_VARIANT_KDF4 = 3,
   KDF_VARIANT_KDF5 = 4,
+  KDF_VARIANT_KDF6 = 5,
   KDF_VARIANT_COUNT,
 };
 
@@ -94,6 +95,13 @@ static const std::vector<std::vector<uint8_t>> InlineEncryptionKeyContexts = {
         'y', 'p', 't', 'i', 'o', 'n', ' ', 's', 't', 'o', 'r',
         'a', 'g', 'e', 'k', 'e', 'y', ' ', 'c', 't', 'x',
     },
+    // "kdf6"
+    {
+        'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',  'c',  'r',  'y',
+        'p',  't',  'i',  'o',  'n',  ' ',  's',  't',  'o',  'r',  'a',  'g',
+        'e',  'k',  'e',  'y',  ' ',  'c',  't',  'x',  0x00, 0x72, 0x18, 0x70,
+        0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    },
 };
 
 static const std::vector<std::vector<uint8_t>> InlineEncryptionKeyLabels = {
@@ -112,6 +120,11 @@ static const std::vector<std::vector<uint8_t>> InlineEncryptionKeyLabels = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
     // "kdf5"
+    {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    // "kdf6"
     {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -149,6 +162,12 @@ static const std::vector<std::vector<uint8_t>> SwSecretContexts = {
         's', 'e', 'c', 'r', 'e', 't', ' ', 'c', 'o', 'n', 't',
         'e', 'x', 't', ' ', 'a', 'b', 'c', 'd', 'e', 'f',
     },
+    // "kdf6"
+    {
+        'd', 'e', 'r', 'i', 'v', 'e', ' ', 'r', 'a', 'w', ' ',
+        's', 'e', 'c', 'r', 'e', 't', ' ', 'c', 'o', 'n', 't',
+        'e', 'x', 't', ' ', 'a', 'b', 'c', 'd', 'e', 'f',
+    },
 };
 
 static const std::vector<std::vector<uint8_t>> SwSecretLabels = {
@@ -171,6 +190,11 @@ static const std::vector<std::vector<uint8_t>> SwSecretLabels = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
+    // "kdf6"
+    {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
 };
 
 static bool GetKdfVariantId(KdfVariant *kdf_id) {
@@ -187,6 +211,8 @@ static bool GetKdfVariantId(KdfVariant *kdf_id) {
     *kdf_id = KDF_VARIANT_KDF4;
   } else if (kdf == "kdf5") {
     *kdf_id = KDF_VARIANT_KDF5;
+  } else if (kdf == "kdf6") {
+    *kdf_id = KDF_VARIANT_KDF6;
   } else {
     ADD_FAILURE() << "Unknown KDF: " << kdf;
     return false;
@@ -811,7 +837,7 @@ bool GenerateStorageKey(KeyType type, const std::string &raw_blk_device,
 TEST(UtilsTest, TestKdfVariants) {
   std::vector<KdfVariant> kdf_ids = {
       KDF_VARIANT_KDF1, KDF_VARIANT_KDF2, KDF_VARIANT_KDF3,
-      KDF_VARIANT_KDF4, KDF_VARIANT_KDF5,
+      KDF_VARIANT_KDF4, KDF_VARIANT_KDF5, KDF_VARIANT_KDF6,
   };
 
   std::vector<std::vector<uint8_t>> expected_keys = {
@@ -860,6 +886,15 @@ TEST(UtilsTest, TestKdfVariants) {
           0xe6, 0x79, 0x6f, 0xc5, 0x76, 0x02, 0xad, 0x31, 0xdd, 0xd8, 0x5f,
           0x72, 0x79, 0x02, 0x15, 0xed, 0x63, 0x62, 0x0b, 0x47,
       },
+      // "kdf6"
+      {
+          0x87, 0x4a, 0xa4, 0x87, 0x89, 0xc3, 0x34, 0x5b, 0xe9, 0x84, 0x2b,
+          0x51, 0xe5, 0x82, 0x87, 0x88, 0x70, 0x8d, 0xa3, 0xf4, 0x6f, 0x03,
+          0x13, 0x25, 0x4d, 0xa2, 0xad, 0x77, 0x66, 0xaf, 0x61, 0x46, 0xc0,
+          0x09, 0xdd, 0x2f, 0xd3, 0x6c, 0xb0, 0x56, 0x2c, 0x96, 0x62, 0x21,
+          0xf1, 0xe3, 0xf1, 0xef, 0xf4, 0xe8, 0xde, 0xd7, 0x74, 0x43, 0x0e,
+          0x04, 0x88, 0x53, 0x9d, 0xc3, 0x1d, 0x7c, 0x46, 0x59,
+      },
   };
 
   std::vector<std::vector<uint8_t>> expected_secrets = {
@@ -892,6 +927,12 @@ TEST(UtilsTest, TestKdfVariants) {
           0x4e, 0xf0, 0x6e, 0x6a, 0xa9, 0x84, 0x10, 0x46, 0x67, 0x86, 0x3f,
           0x15, 0x08, 0x7c, 0x12, 0xbb, 0xfb, 0x8e, 0x47, 0x15, 0x14, 0x5b,
           0xc0, 0x6b, 0x59, 0x82, 0xab, 0xd4, 0x19, 0x83, 0x85, 0xb4,
+      },
+      // "kdf6"
+      {
+          0xcc, 0xb6, 0x50, 0xfe, 0xc8, 0x57, 0x07, 0xb9, 0xe1, 0x3e, 0x9e,
+          0x09, 0xc6, 0x57, 0x8b, 0xe3, 0x5d, 0x8e, 0x21, 0xd1, 0xc3, 0x85,
+          0x2e, 0xa2, 0x6d, 0x81, 0xde, 0x1a, 0xe4, 0xbd, 0xb5, 0xe6,
       },
   };
 
