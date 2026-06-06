@@ -38,6 +38,12 @@ DISABLED_TESTS = {
     'cve.cve-2021-4197_1_64bit',  # b/259557077
     'cve.cve-2021-4204_32bit',  # b/314008608
     'cve.cve-2021-4204_64bit',  # b/314008608
+    'hyperthreading.smt_smp_affinity_32bit',  # b/513430243
+    'hyperthreading.smt_smp_affinity_64bit',  # b/513430243
+    'hyperthreading.smt_smp_enabled_32bit',  # b/513429209
+    'hyperthreading.smt_smp_enabled_64bit',  # b/513429209
+    'kernel_misc.cpufreq_boost_32bit',  # b/397429079
+    'kernel_misc.cpufreq_boost_64bit',  # b/397429079
     'kernel_misc.zram01_32bit',  # b/191226875
     'kernel_misc.zram01_64bit',  # b/191226875
     'kernel_misc.zram02_32bit',  # b/191227531
@@ -50,6 +56,8 @@ DISABLED_TESTS = {
     'syscalls.bpf_prog02_64bit',  # b/191867447
     'syscalls.bpf_prog06_32bit',  # b/314008608
     'syscalls.bpf_prog06_64bit',  # b/314008608
+    'syscalls.clone10_32bit', # b/494075921
+    'syscalls.clone10_64bit', # b/494075921
     'syscalls.clone301_32bit',  # b/191236153
     'syscalls.clone301_64bit',  # b/191236153
     'syscalls.clone302_32bit',  # b/191236103
@@ -57,8 +65,18 @@ DISABLED_TESTS = {
     'syscalls.copy_file_range02_64bit',  # b/191236491
     'syscalls.epoll_pwait01_32bit',  # b/277586905
     'syscalls.epoll_pwait01_64bit',  # b/277586905
+    'syscalls.epoll_pwait02_32bit',  # b/514013827
+    'syscalls.epoll_pwait02_64bit',  # b/514013827
+    'syscalls.epoll_pwait03_32bit',  # b/514014967
+    'syscalls.epoll_pwait03_64bit',  # b/514014967
     'syscalls.epoll_pwait04_32bit',  # b/241310858
     'syscalls.epoll_pwait04_64bit',  # b/241310858
+    'syscalls.epoll_pwait05_32bit',  # b/514014833
+    'syscalls.epoll_pwait05_64bit',  # b/514014833
+    'syscalls.epoll_pwait06_32bit',  # b/514008449
+    'syscalls.epoll_pwait06_64bit',  # b/514008449
+    'syscalls.file_attr01_32bit',   # b/503332575
+    'syscalls.file_attr01_64bit',   # b/503332575
     'syscalls.io_pgetevents01_32bit',  # b/191247131
     'syscalls.io_pgetevents02_32bit',  # b/191247132
     'syscalls.ioctl_loop01_32bit',  # b/191224819
@@ -75,6 +93,18 @@ DISABLED_TESTS = {
     'syscalls.ioctl_ns05_64bit',  # b/191226869
     'syscalls.ioctl_ns06_32bit',  # b/191224339
     'syscalls.ioctl_ns06_64bit',  # b/191224339
+    'syscalls.ioctl_pidfd02_32bit', # b/465094639
+    'syscalls.ioctl_pidfd02_64bit', # b/465094639
+    'syscalls.ioctl_pidfd03_32bit', # b/465094639
+    'syscalls.ioctl_pidfd03_64bit', # b/465094639
+    'syscalls.ioctl_pidfd04_32bit', # b/465094639
+    'syscalls.ioctl_pidfd04_64bit', # b/465094639
+    'syscalls.ioctl_pidfd05_32bit', # b/465094639
+    'syscalls.ioctl_pidfd05_64bit', # b/465094639
+    'syscalls.ioctl_pidfd06_32bit', # b/465094639
+    'syscalls.ioctl_pidfd06_64bit', # b/465094639
+    'syscalls.listmount04_32bit', # b/473940561
+    'syscalls.listmount04_64bit', # b/473940561
     'syscalls.madvise06_32bit',  # b/191227034
     'syscalls.madvise06_64bit',  # b/191227034
     'syscalls.mmap22_32bit',  # b/435294583
@@ -83,14 +113,22 @@ DISABLED_TESTS = {
     'syscalls.mount03_64bit',  # b/275747273
     'syscalls.mount07_32bit',  # b/309808883
     'syscalls.mount07_64bit',  # b/309808883
+    'syscalls.mount08_32bit',  # b/463615017
+    'syscalls.mount08_64bit',  # b/463615017
     'syscalls.mseal01_32bit',  # b/400564968 mseal not supported on 32 bit
     'syscalls.mseal02_32bit',  # b/400564968 mseal not supported on 32 bit
     'syscalls.openat04_32bit',  # b/277806579
     'syscalls.openat04_64bit',  # b/277806579
+    'syscalls.pathconf01_32bit',  # b/514015030
+    'syscalls.pathconf01_64bit',  # b/514015030
     'syscalls.rt_sigprocmask01_32bit',  # b/191248975
     'syscalls.rt_sigtimedwait01_32bit',  # b/191247810
-    'syscalls.sched_getattr01_32bit',  # b/200686092
-    'syscalls.sched_setattr01_32bit',  # b/200686092
+    'syscalls.sched_getattr01_32bit',  # b/514014078
+    'syscalls.sched_getattr01_64bit',  # b/514014078
+    'syscalls.sched_getattr02_32bit',  # b/514013919
+    'syscalls.sched_getattr02_64bit',  # b/514013919
+    'syscalls.sched_setattr01_32bit',  # b/514013783
+    'syscalls.sched_setattr01_64bit',  # b/514013783
     'syscalls.semctl09_32bit',  # b/191227035
     'syscalls.semctl09_64bit',  # b/191227035
     'syscalls.setpgid02_32bit',  # b/276300873
@@ -99,8 +137,19 @@ DISABLED_TESTS = {
     'syscalls.splice07_64bit',  # b/328315662
     'syscalls.statx07_32bit',  # b/191236106
     'syscalls.statx07_64bit',  # b/191236106
+    'syscalls.unshare05_32bit',  # b/463541890
+    'syscalls.unshare05_64bit',  # b/463541890
     'syscalls.unlink09_32bit',
     'syscalls.unlink09_64bit',
+    'syscalls.userfaultfd02_32bit', #b/495950032
+    'syscalls.userfaultfd02_64bit', #b/495950032
+    'syscalls.userfaultfd04_32bit', #b/503861430
+    'syscalls.userfaultfd04_64bit', #b/503861430
+    'syscalls.userfaultfd03_32bit', #b/510124513
+    'syscalls.userfaultfd03_64bit', #b/510124513
+    'syscalls.userfaultfd05_32bit', #b/495950032
+    'syscalls.userfaultfd05_64bit', #b/495950032
+    'syscalls.inotify09_64bit',  # b/488191585
 }
 
 # These tests are only disabled for hwasan

@@ -61,10 +61,6 @@ STABLE_TESTS = {
     'controllers.cgroup_fj_function_net_cls_64bit': False,
     'controllers.cgroup_fj_function_perf_event_32bit': False,
     'controllers.cgroup_fj_function_perf_event_64bit': False,
-    'controllers.memcontrol01_32bit': False,
-    'controllers.memcontrol01_64bit': False,
-    'controllers.memcontrol02_32bit': False,
-    'controllers.memcontrol02_64bit': False,
     'controllers.cpuacct_1_1_32bit': True,
     'controllers.cpuacct_1_1_64bit': True,
     'controllers.cpuset_base_ops_32bit': False,
@@ -91,6 +87,10 @@ STABLE_TESTS = {
     'controllers.memcg_regression_64bit': False,
     'controllers.memcg_test_3_32bit': False,
     'controllers.memcg_test_3_64bit': False,
+    'controllers.memcontrol01_32bit': False,
+    'controllers.memcontrol01_64bit': False,
+    'controllers.memcontrol02_32bit': False,
+    'controllers.memcontrol02_64bit': False,
     'controllers.pids_1_100_32bit': False,
     'controllers.pids_1_100_64bit': False,
     'controllers.pids_1_10_32bit': False,
@@ -313,6 +313,14 @@ STABLE_TESTS = {
     'cve.cve-2022-4378_64bit': False,
     'cve.cve-2023-1829_32bit': False,
     'cve.cve-2023-1829_64bit': False,
+    'cve.cve-2025-38236_32bit': False,  # b/471342776
+    'cve.cve-2025-38236_64bit': False,  # b/471342776
+    'cve.cve-2026-31431_32bit': False,  # b/513426369
+    'cve.cve-2026-31431_64bit': False,  # b/513426369
+    'cve.cve-2026-43284_32bit': False,  # b/513428024
+    'cve.cve-2026-43284_64bit': False,  # b/513428024
+    'cve.cve-2026-46300_32bit': False,  # b/513428602
+    'cve.cve-2026-46300_64bit': False,  # b/513428602
     'dio.dio01_32bit': False,
     'dio.dio01_64bit': False,
     'dio.dio02_32bit': False,
@@ -439,10 +447,14 @@ STABLE_TESTS = {
     'hugetlb.hugemmap04_64bit': False,
     'hugetlb.hugemmap06_32bit': False,
     'hugetlb.hugemmap06_64bit': False,
-    'hyperthreading.smt_smp_affinity_32bit': True,
-    'hyperthreading.smt_smp_affinity_64bit': True,
-    'hyperthreading.smt_smp_enabled_32bit': True,
-    'hyperthreading.smt_smp_enabled_64bit': True,
+    'ima.ima_conditionals_fgroup_32bit': True,
+    'ima.ima_conditionals_fgroup_64bit': True,
+    'ima.ima_conditionals_fowner_32bit': True,
+    'ima.ima_conditionals_fowner_64bit': True,
+    'ima.ima_conditionals_gid_32bit': True,
+    'ima.ima_conditionals_gid_64bit': True,
+    'ima.ima_conditionals_uid_32bit': True,
+    'ima.ima_conditionals_uid_64bit': True,
     'input.input01_32bit': False,
     'input.input02_32bit': False,
     'input.input04_32bit': False,
@@ -481,8 +493,6 @@ STABLE_TESTS = {
     'ipc.signal_test_07_64bit': False,
     'kernel_misc.block_dev_32bit': False,
     'kernel_misc.block_dev_64bit': False,
-    'kernel_misc.cpufreq_boost_32bit': False,
-    'kernel_misc.cpufreq_boost_64bit': False,
     'kernel_misc.fw_load_32bit': False,
     'kernel_misc.fw_load_64bit': False,
     'kernel_misc.lock_torture_32bit': False,
@@ -586,10 +596,6 @@ STABLE_TESTS = {
     'modules.delete_module02_64bit': False,
     'nptl.nptl01_32bit': False,
     'nptl.nptl01_64bit': False,
-    'power_management_tests.runpwtests01_32bit': False,
-    'power_management_tests.runpwtests01_64bit': False,
-    'power_management_tests.runpwtests02_32bit': False,
-    'power_management_tests.runpwtests02_64bit': False,
     'power_management_tests.runpwtests03_32bit': False,
     'power_management_tests.runpwtests03_64bit': False,
     'power_management_tests.runpwtests04_32bit': False,
@@ -746,6 +752,8 @@ STABLE_TESTS = {
     'syscalls.capset04_64bit': True,
     'syscalls.chdir01_32bit': True,
     'syscalls.chdir01_64bit': True,
+    'syscalls.chdir02_32bit': True,
+    'syscalls.chdir02_64bit': True,
     'syscalls.chdir04_32bit': True,
     'syscalls.chdir04_64bit': True,
     'syscalls.chmod01_32bit': True,
@@ -812,6 +820,8 @@ STABLE_TESTS = {
     'syscalls.clock_settime01_64bit': True,
     'syscalls.clock_settime02_32bit': True,
     'syscalls.clock_settime02_64bit': True,
+    'syscalls.clock_settime04_32bit': True,
+    'syscalls.clock_settime04_64bit': True,
     'syscalls.clone01_32bit': True,
     'syscalls.clone01_64bit': True,
     'syscalls.clone02_32bit': True,
@@ -830,8 +840,12 @@ STABLE_TESTS = {
     'syscalls.clone08_64bit': True,
     'syscalls.clone09_32bit': False,  # b/123587295
     'syscalls.clone09_64bit': False,  # b/123587295
+    'syscalls.clone11_32bit': False,  # b/494078338
+    'syscalls.clone11_64bit': False,  # b/494078338
     'syscalls.clone303_32bit': False,
     'syscalls.clone303_64bit': False,
+    'syscalls.clone304_32bit': False, # b/494075102
+    'syscalls.clone304_64bit': False, # b/494075102
     'syscalls.close01_32bit': True,
     'syscalls.close01_64bit': True,
     'syscalls.close02_32bit': True,
@@ -916,12 +930,6 @@ STABLE_TESTS = {
     'syscalls.epoll_ctl04_64bit': True,
     'syscalls.epoll_ctl05_32bit': True,
     'syscalls.epoll_ctl05_64bit': True,
-    'syscalls.epoll_pwait02_32bit': False,
-    'syscalls.epoll_pwait02_64bit': False,
-    'syscalls.epoll_pwait03_32bit': False,
-    'syscalls.epoll_pwait03_64bit': False,
-    'syscalls.epoll_pwait05_32bit': False,
-    'syscalls.epoll_pwait05_64bit': False,
     'syscalls.epoll_wait01_32bit': True,
     'syscalls.epoll_wait01_64bit': True,
     'syscalls.epoll_wait02_32bit': True,
@@ -1052,6 +1060,8 @@ STABLE_TESTS = {
     'syscalls.fanotify23_64bit': False,
     'syscalls.fanotify24_32bit': False,
     'syscalls.fanotify24_64bit': False,
+    'syscalls.fanotify25_32bit': False,  # b/513430454
+    'syscalls.fanotify25_64bit': False,  # b/513430454
     'syscalls.fchdir01_32bit': True,
     'syscalls.fchdir01_64bit': True,
     'syscalls.fchdir02_32bit': True,
@@ -1256,6 +1266,14 @@ STABLE_TESTS = {
     'syscalls.fgetxattr01_64bit': True,
     'syscalls.fgetxattr03_32bit': True,
     'syscalls.fgetxattr03_64bit': True,
+    'syscalls.file_attr02_32bit': False,  # b/463800742
+    'syscalls.file_attr02_64bit': False,  # b/463800742
+    'syscalls.file_attr03_32bit': False,  # b/463800742
+    'syscalls.file_attr03_64bit': False,  # b/463800742
+    'syscalls.file_attr04_32bit': False,  # b/463800742
+    'syscalls.file_attr04_64bit': False,  # b/463800742
+    'syscalls.file_attr05_32bit': False,  # b/494094320
+    'syscalls.file_attr05_64bit': False,  # b/494094320
     'syscalls.finit_module01_32bit': False,
     'syscalls.finit_module01_64bit': False,
     'syscalls.finit_module02_32bit': False,
@@ -1363,9 +1381,9 @@ STABLE_TESTS = {
     'syscalls.ftruncate03_64_64bit': True,
     'syscalls.ftruncate03_64bit': True,
     'syscalls.ftruncate04_32bit': False,
-    'syscalls.ftruncate04_64bit': False,
     'syscalls.ftruncate04_64_32bit': False,
     'syscalls.ftruncate04_64_64bit': False,
+    'syscalls.ftruncate04_64bit': False,
     'syscalls.futex_cmp_requeue02_32bit': True,
     'syscalls.futex_cmp_requeue02_64bit': True,
     'syscalls.futex_wait01_32bit': True,
@@ -1581,7 +1599,6 @@ STABLE_TESTS = {
     'syscalls.inotify08_32bit': True,
     'syscalls.inotify08_64bit': True,
     'syscalls.inotify09_32bit': True,
-    'syscalls.inotify09_64bit': True,
     'syscalls.inotify10_32bit': True,
     'syscalls.inotify10_64bit': True,
     'syscalls.inotify11_32bit': True,
@@ -1616,8 +1633,12 @@ STABLE_TESTS = {
     'syscalls.io_submit02_64bit': True,
     'syscalls.io_submit03_32bit': True,
     'syscalls.io_submit03_64bit': True,
+    'syscalls.io_submit04_32bit': False,  # b/514012612
+    'syscalls.io_submit04_64bit': False,  # b/514012612
     'syscalls.io_uring01_32bit': False,
     'syscalls.io_uring01_64bit': False,
+    'syscalls.io_uring03_32bit': True,
+    'syscalls.io_uring03_64bit': True,
     'syscalls.ioctl01_32bit': True,
     'syscalls.ioctl01_64bit': True,
     'syscalls.ioctl02_32bit': True,
@@ -1630,6 +1651,10 @@ STABLE_TESTS = {
     'syscalls.ioctl08_64bit': False,
     'syscalls.ioctl09_32bit': False,
     'syscalls.ioctl09_64bit': False,
+    'syscalls.ioctl10_32bit': False,  # b/465347115
+    'syscalls.ioctl10_64bit': False,  # b/463615017
+    'syscalls.ioctl_getlbmd01_32bit': False,  # b/513428636
+    'syscalls.ioctl_getlbmd01_64bit': False,  # b/513428636
     'syscalls.ioctl_ficlone01_32bit': False,
     'syscalls.ioctl_ficlone01_64bit': False,
     'syscalls.ioctl_ficlone02_32bit': False,
@@ -1656,6 +1681,8 @@ STABLE_TESTS = {
     'syscalls.ioctl_ns03_64bit': False,
     'syscalls.ioctl_ns07_32bit': True,
     'syscalls.ioctl_ns07_64bit': True,
+    'syscalls.ioctl_pidfd01_32bit': False,  # b/463530878
+    'syscalls.ioctl_pidfd01_64bit': False,  # b/463530878
     'syscalls.ioperm01_32bit': False,
     'syscalls.ioperm01_64bit': False,
     'syscalls.ioperm02_32bit': False,
@@ -1696,6 +1723,10 @@ STABLE_TESTS = {
     'syscalls.kill08_64bit': True,
     'syscalls.kill10_32bit': True,
     'syscalls.kill10_64bit': True,
+    'syscalls.landlock09_32bit': False,  # b/471351608
+    'syscalls.landlock09_64bit': False,  # b/463615017
+    'syscalls.landlock10_32bit': False,  # b/471354482
+    'syscalls.landlock10_64bit': False,  # b/463615017
     'syscalls.lchown01_16_32bit': False,
     'syscalls.lchown01_16_64bit': False,
     'syscalls.lchown01_32bit': True,
@@ -1732,14 +1763,14 @@ STABLE_TESTS = {
     'syscalls.listmount02_64bit': False,
     'syscalls.listmount03_32bit': False,
     'syscalls.listmount03_64bit': False,
-    'syscalls.listmount04_32bit': False,
-    'syscalls.listmount04_64bit': False,
     'syscalls.listxattr01_32bit': True,
     'syscalls.listxattr01_64bit': True,
     'syscalls.listxattr02_32bit': True,
     'syscalls.listxattr02_64bit': True,
     'syscalls.listxattr03_32bit': True,
     'syscalls.listxattr03_64bit': True,
+    'syscalls.listxattr04_32bit': False,  # b/463534560
+    'syscalls.listxattr04_64bit': False,  # b/463534560
     'syscalls.llistxattr01_32bit': True,
     'syscalls.llistxattr01_64bit': True,
     'syscalls.llistxattr02_32bit': True,
@@ -1762,6 +1793,18 @@ STABLE_TESTS = {
     'syscalls.lseek07_64bit': True,
     'syscalls.lseek11_32bit': False,  # b/145105382
     'syscalls.lseek11_64bit': False,  # b/145105382
+    'syscalls.lsm_get_self_attr01_32bit': False,  # b/463538548
+    'syscalls.lsm_get_self_attr01_64bit': False,  # b/463538548
+    'syscalls.lsm_get_self_attr02_32bit': False,  # b/463538548
+    'syscalls.lsm_get_self_attr02_64bit': False,  # b/463538548
+    'syscalls.lsm_get_self_attr03_32bit': False,  # b/463538548
+    'syscalls.lsm_get_self_attr03_64bit': False,  # b/463538548
+    'syscalls.lsm_list_modules01_32bit': False,  # b/469972696
+    'syscalls.lsm_list_modules01_64bit': False,  # b/463615017
+    'syscalls.lsm_list_modules02_32bit': False,   # b/463538565
+    'syscalls.lsm_list_modules02_64bit': False,   # b/463538565
+    'syscalls.lsm_set_self_attr01_32bit': False,  # b/463538565
+    'syscalls.lsm_set_self_attr01_64bit': False,  # b/463538565
     'syscalls.lstat01_32bit': True,
     'syscalls.lstat01_64_32bit': True,
     'syscalls.lstat01_64_64bit': True,
@@ -1940,6 +1983,8 @@ STABLE_TESTS = {
     'syscalls.mount06_64bit': True,
     'syscalls.mount_setattr01_32bit': False,
     'syscalls.mount_setattr01_64bit': False,
+    'syscalls.mount_setattr02_32bit': False,  # b/471350031
+    'syscalls.mount_setattr02_64bit': False,  # b/471350031
     'syscalls.move_mount03_32bit': False,  # b/436690544
     'syscalls.move_mount03_64bit': False,  # b/436690544
     'syscalls.mprotect01_32bit': True,
@@ -1964,6 +2009,8 @@ STABLE_TESTS = {
     'syscalls.mremap05_64bit': True,
     'syscalls.mremap06_32bit': True,
     'syscalls.mremap06_64bit': True,
+    'syscalls.mremap07_32bit': True,
+    'syscalls.mremap07_64bit': True,
     'syscalls.mseal01_64bit': False,
     'syscalls.mseal02_64bit': False,
     'syscalls.msgget05_32bit': False,
@@ -1984,14 +2031,20 @@ STABLE_TESTS = {
     'syscalls.munlockall01_64bit': True,
     'syscalls.munmap01_32bit': True,
     'syscalls.munmap01_64bit': True,
-    'syscalls.munmap02_32bit': True,
-    'syscalls.munmap02_64bit': True,
     'syscalls.munmap03_32bit': True,
     'syscalls.munmap03_64bit': True,
+    'syscalls.munmap04_32bit': True,
+    'syscalls.munmap04_64bit': True,
     'syscalls.name_to_handle_at01_32bit': False,
     'syscalls.name_to_handle_at01_64bit': False,
     'syscalls.name_to_handle_at02_32bit': False,
     'syscalls.name_to_handle_at02_64bit': False,
+    'syscalls.name_to_handle_at03_32bit': False,  #b/494101146
+    'syscalls.name_to_handle_at03_64bit': False,  #b/494101146
+    'syscalls.name_to_handle_at04_32bit': True,
+    'syscalls.name_to_handle_at04_64bit': True,
+    'syscalls.name_to_handle_at05_32bit': True,
+    'syscalls.name_to_handle_at05_64bit': True,
     'syscalls.nanosleep01_32bit': True,
     'syscalls.nanosleep01_64bit': True,
     'syscalls.nanosleep02_32bit': True,
@@ -2048,8 +2101,6 @@ STABLE_TESTS = {
     'syscalls.openat202_64bit': False,
     'syscalls.openat203_32bit': False,
     'syscalls.openat203_64bit': False,
-    'syscalls.pathconf01_32bit': False,
-    'syscalls.pathconf01_64bit': False,
     'syscalls.pause01_32bit': True,
     'syscalls.pause01_64bit': True,
     'syscalls.pause02_32bit': True,
@@ -2140,6 +2191,10 @@ STABLE_TESTS = {
     'syscalls.poll01_64bit': True,
     'syscalls.poll02_32bit': True,
     'syscalls.poll02_64bit': True,
+    'syscalls.poll03_32bit': True,
+    'syscalls.poll03_64bit': True,
+    'syscalls.poll04_32bit': True,
+    'syscalls.poll04_64bit': True,
     'syscalls.posix_fadvise01_32bit': True,
     'syscalls.posix_fadvise01_64_32bit': True,
     'syscalls.posix_fadvise01_64_64bit': True,
@@ -2402,8 +2457,6 @@ STABLE_TESTS = {
     'syscalls.rt_sigaction02_64bit': True,
     'syscalls.rt_sigaction03_32bit': True,
     'syscalls.rt_sigaction03_64bit': True,
-    'syscalls.rt_sigpending02_32bit': True,
-    'syscalls.rt_sigpending02_64bit': True,
     'syscalls.rt_sigprocmask01_64bit': True,
     'syscalls.rt_sigprocmask02_32bit': True,
     'syscalls.rt_sigprocmask02_64bit': True,
@@ -2430,9 +2483,6 @@ STABLE_TESTS = {
     'syscalls.sched_get_priority_min02_64bit': True,
     'syscalls.sched_getaffinity01_32bit': True,
     'syscalls.sched_getaffinity01_64bit': True,
-    'syscalls.sched_getattr01_64bit': True,
-    'syscalls.sched_getattr02_32bit': True,
-    'syscalls.sched_getattr02_64bit': True,
     'syscalls.sched_getparam01_32bit': True,
     'syscalls.sched_getparam01_64bit': True,
     'syscalls.sched_getparam02_32bit': True,
@@ -2449,7 +2499,6 @@ STABLE_TESTS = {
     'syscalls.sched_rr_get_interval03_64bit': True,
     'syscalls.sched_setaffinity01_32bit': True,
     'syscalls.sched_setaffinity01_64bit': True,
-    'syscalls.sched_setattr01_64bit': True,
     'syscalls.sched_setparam01_32bit': True,
     'syscalls.sched_setparam01_64bit': True,
     'syscalls.sched_setparam02_32bit': True,
@@ -2474,36 +2523,12 @@ STABLE_TESTS = {
     'syscalls.seccomp01_64bit': True,
     'syscalls.select01_32bit': True,
     'syscalls.select01_64bit': True,
-    'syscalls.select01_SYS__newselect_32bit': False,
-    'syscalls.select01_SYS__newselect_64bit': False,
-    'syscalls.select01_SYS_pselect6_32bit': True,
-    'syscalls.select01_SYS_pselect6_64bit': True,
-    'syscalls.select01_SYS_select_32bit': False,
-    'syscalls.select01_SYS_select_64bit': False,
     'syscalls.select02_32bit': True,
     'syscalls.select02_64bit': True,
-    'syscalls.select02_SYS__newselect_32bit': False,
-    'syscalls.select02_SYS__newselect_64bit': False,
-    'syscalls.select02_SYS_pselect6_32bit': True,
-    'syscalls.select02_SYS_pselect6_64bit': True,
-    'syscalls.select02_SYS_select_32bit': False,
-    'syscalls.select02_SYS_select_64bit': False,
     'syscalls.select03_32bit': True,
     'syscalls.select03_64bit': True,
-    'syscalls.select03_SYS__newselect_32bit': False,
-    'syscalls.select03_SYS__newselect_64bit': False,
-    'syscalls.select03_SYS_pselect6_32bit': True,
-    'syscalls.select03_SYS_pselect6_64bit': True,
-    'syscalls.select03_SYS_select_32bit': False,
-    'syscalls.select03_SYS_select_64bit': False,
     'syscalls.select04_32bit': True,
     'syscalls.select04_64bit': True,
-    'syscalls.select04_SYS__newselect_32bit': False,
-    'syscalls.select04_SYS__newselect_64bit': False,
-    'syscalls.select04_SYS_pselect6_32bit': True,
-    'syscalls.select04_SYS_pselect6_64bit': True,
-    'syscalls.select04_SYS_select_32bit': False,
-    'syscalls.select04_SYS_select_64bit': False,
     'syscalls.semctl08_32bit': False,
     'syscalls.semctl08_64bit': False,
     'syscalls.semop04_32bit': True,
@@ -2555,6 +2580,8 @@ STABLE_TESTS = {
     'syscalls.set_robust_list01_32bit': True,
     'syscalls.set_robust_list01_64bit': True,
     'syscalls.set_thread_area01_32bit': False,
+    'syscalls.set_thread_area02_32bit': False,  # b/464671217
+    'syscalls.set_thread_area02_64bit': False,  # b/463541890
     'syscalls.set_tid_address01_32bit': True,
     'syscalls.set_tid_address01_64bit': True,
     'syscalls.setdomainname01_32bit': True,
@@ -2891,6 +2918,8 @@ STABLE_TESTS = {
     'syscalls.statmount07_64bit': False,
     'syscalls.statmount08_32bit': False,
     'syscalls.statmount08_64bit': False,
+    'syscalls.statmount09_32bit': False,  # b/471345769
+    'syscalls.statmount09_64bit': False,  # b/463615017
     'syscalls.statvfs01_32bit': False,
     'syscalls.statvfs01_64bit': False,
     'syscalls.statvfs02_32bit': False,
@@ -3079,6 +3108,8 @@ STABLE_TESTS = {
     'syscalls.unshare04_64bit': True,
     'syscalls.userfaultfd01_32bit': False,
     'syscalls.userfaultfd01_64bit': False,
+    'syscalls.userfaultfd06_32bit': False,  # b/514013629
+    'syscalls.userfaultfd06_64bit': False,  # b/514013629
     'syscalls.ustat01_32bit': True,
     'syscalls.ustat01_64bit': False,  # b/112484619
     'syscalls.ustat02_32bit': True,
@@ -3211,6 +3242,8 @@ STABLE_TESTS = {
     'timers.timer_settime02_64bit': False,
     'timers.timer_settime03_32bit': False,
     'timers.timer_settime03_64bit': False,
+    'tracing.fanotify25_32bit': False,  # b/513431165
+    'tracing.fanotify25_64bit': False,  # b/513431165
     'tracing.ftrace_regression02_32bit': False,
     'tracing.ftrace_regression02_64bit': False,
     'tracing.pt_disable_branch_32bit': False,

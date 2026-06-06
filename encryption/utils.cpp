@@ -30,13 +30,14 @@
 #include <ext4_utils/ext4_utils.h>
 #include <gtest/gtest.h>
 #include <libdm/dm.h>
+#include <linux/blk-crypto.h>
 #include <linux/magic.h>
 #include <mntent.h>
 #include <openssl/cmac.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 
-#include "Keymaster.h"
+#include "Keystore.h"
 #include "vts_kernel_encryption.h"
 
 using android::base::ParseInt;
@@ -56,50 +57,54 @@ enum KdfVariant {
   KDF_VARIANT_KDF3 = 2,
   KDF_VARIANT_KDF4 = 3,
   KDF_VARIANT_KDF5 = 4,
+  KDF_VARIANT_KDF6 = 5,
   KDF_VARIANT_COUNT,
 };
 
 // Context in fixed input string comprises of software provided context,
 // padding to eight bytes (if required) and the key policy.
-static const std::vector<std::vector<uint8_t>> HwWrappedEncryptionKeyContexts =
+static const std::vector<std::vector<uint8_t>> InlineEncryptionKeyContexts = {
+    // "kdf1"
+    {'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n', 'c', 'r', 'y',
+     'p',  't',  'i',  'o',  'n',  ' ',  'k',  'e',  'y', 0x0, 0x0, 0x0,
+     0x00, 0x00, 0x00, 0x02, 0x43, 0x00, 0x82, 0x50, 0x0, 0x0, 0x0, 0x0},
+    // Below for "kdf2 && kdf tied to Trusted Execution Environment(TEE)".
+    // Where as above caters ( "all latest targets" || ("kdf2 && kdf
+    // not tied to TEE)).
+    // "kdf2"
+    {'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n', 'c', 'r', 'y',
+     'p',  't',  'i',  'o',  'n',  ' ',  'k',  'e',  'y', 0x0, 0x0, 0x0,
+     0x00, 0x00, 0x00, 0x01, 0x43, 0x00, 0x82, 0x18, 0x0, 0x0, 0x0, 0x0},
+    // "kdf3"
     {
-        // "kdf1"
-        {'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n', 'c', 'r', 'y',
-         'p',  't',  'i',  'o',  'n',  ' ',  'k',  'e',  'y', 0x0, 0x0, 0x0,
-         0x00, 0x00, 0x00, 0x02, 0x43, 0x00, 0x82, 0x50, 0x0, 0x0, 0x0, 0x0},
-        // Below for "kdf2 && kdf tied to Trusted Execution
-        // Environment(TEE)".
-        // Where as above caters ( "all latest targets" || ("kdf2 && kdf
-        // not tied to TEE)).
-        // "kdf2"
-        {'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n', 'c', 'r', 'y',
-         'p',  't',  'i',  'o',  'n',  ' ',  'k',  'e',  'y', 0x0, 0x0, 0x0,
-         0x00, 0x00, 0x00, 0x01, 0x43, 0x00, 0x82, 0x18, 0x0, 0x0, 0x0, 0x0},
-        // "kdf3"
-        {
-            'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',
-            'c',  'r',  'y',  'p',  't',  'i',  'o',  'n',  ' ',
-            's',  't',  'o',  'r',  'a',  'g',  'e',  'k',  'e',
-            'y',  ' ',  'c',  't',  'x',  0x00, 0x00, 0x00, 0x00,
-            0x00, 0x10, 0x70, 0x18, 0x72, 0x00, 0x00, 0x00, 0x00,
-        },
-        // "kdf4"
-        {
-            'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',
-            'c',  'r',  'y',  'p',  't',  'i',  'o',  'n',  ' ',
-            's',  't',  'o',  'r',  'a',  'g',  'e',  'k',  'e',
-            'y',  ' ',  'c',  't',  'x',  0x00, 0x72, 0x18, 0x70,
-            0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-        },
-        // "kdf5"
-        {
-            'i', 'n', 'l', 'i', 'n', 'e', ' ', 'e', 'n', 'c', 'r',
-            'y', 'p', 't', 'i', 'o', 'n', ' ', 's', 't', 'o', 'r',
-            'a', 'g', 'e', 'k', 'e', 'y', ' ', 'c', 't', 'x',
-        },
+        'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',  'c',  'r',  'y',
+        'p',  't',  'i',  'o',  'n',  ' ',  's',  't',  'o',  'r',  'a',  'g',
+        'e',  'k',  'e',  'y',  ' ',  'c',  't',  'x',  0x00, 0x00, 0x00, 0x00,
+        0x00, 0x10, 0x70, 0x18, 0x72, 0x00, 0x00, 0x00, 0x00,
+    },
+    // "kdf4"
+    {
+        'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',  'c',  'r',  'y',
+        'p',  't',  'i',  'o',  'n',  ' ',  's',  't',  'o',  'r',  'a',  'g',
+        'e',  'k',  'e',  'y',  ' ',  'c',  't',  'x',  0x00, 0x72, 0x18, 0x70,
+        0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    },
+    // "kdf5"
+    {
+        'i', 'n', 'l', 'i', 'n', 'e', ' ', 'e', 'n', 'c', 'r',
+        'y', 'p', 't', 'i', 'o', 'n', ' ', 's', 't', 'o', 'r',
+        'a', 'g', 'e', 'k', 'e', 'y', ' ', 'c', 't', 'x',
+    },
+    // "kdf6"
+    {
+        'i',  'n',  'l',  'i',  'n',  'e',  ' ',  'e',  'n',  'c',  'r',  'y',
+        'p',  't',  'i',  'o',  'n',  ' ',  's',  't',  'o',  'r',  'a',  'g',
+        'e',  'k',  'e',  'y',  ' ',  'c',  't',  'x',  0x00, 0x72, 0x18, 0x70,
+        0x17, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    },
 };
 
-static const std::vector<std::vector<uint8_t>> HwWrappedEncryptionKeyLabels = {
+static const std::vector<std::vector<uint8_t>> InlineEncryptionKeyLabels = {
     // "kdf1"
     {0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20},
     // "kdf2"
@@ -115,6 +120,11 @@ static const std::vector<std::vector<uint8_t>> HwWrappedEncryptionKeyLabels = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
     // "kdf5"
+    {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
+    // "kdf6"
     {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -152,6 +162,12 @@ static const std::vector<std::vector<uint8_t>> SwSecretContexts = {
         's', 'e', 'c', 'r', 'e', 't', ' ', 'c', 'o', 'n', 't',
         'e', 'x', 't', ' ', 'a', 'b', 'c', 'd', 'e', 'f',
     },
+    // "kdf6"
+    {
+        'd', 'e', 'r', 'i', 'v', 'e', ' ', 'r', 'a', 'w', ' ',
+        's', 'e', 'c', 'r', 'e', 't', ' ', 'c', 'o', 'n', 't',
+        'e', 'x', 't', ' ', 'a', 'b', 'c', 'd', 'e', 'f',
+    },
 };
 
 static const std::vector<std::vector<uint8_t>> SwSecretLabels = {
@@ -174,6 +190,11 @@ static const std::vector<std::vector<uint8_t>> SwSecretLabels = {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     },
+    // "kdf6"
+    {
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    },
 };
 
 static bool GetKdfVariantId(KdfVariant *kdf_id) {
@@ -190,25 +211,13 @@ static bool GetKdfVariantId(KdfVariant *kdf_id) {
     *kdf_id = KDF_VARIANT_KDF4;
   } else if (kdf == "kdf5") {
     *kdf_id = KDF_VARIANT_KDF5;
+  } else if (kdf == "kdf6") {
+    *kdf_id = KDF_VARIANT_KDF6;
   } else {
     ADD_FAILURE() << "Unknown KDF: " << kdf;
     return false;
   }
   return true;
-}
-
-static void GetKdfContextLabelByKdfId(KdfVariant kdf_id,
-                                      std::vector<uint8_t> *ctx,
-                                      std::vector<uint8_t> *lbl) {
-  *ctx = HwWrappedEncryptionKeyContexts[kdf_id];
-  *lbl = HwWrappedEncryptionKeyLabels[kdf_id];
-}
-
-static void GetSwSecretContextLabelByKdfId(KdfVariant kdf_id,
-                                           std::vector<uint8_t> *ctx,
-                                           std::vector<uint8_t> *lbl) {
-  *ctx = SwSecretContexts[kdf_id];
-  *lbl = SwSecretLabels[kdf_id];
 }
 
 // Offset in bytes to the filesystem superblock, relative to the beginning of
@@ -221,8 +230,14 @@ constexpr int kF2fsSuperBlockOffset = 1024;
 constexpr int kF2fsMagicOffset = kF2fsSuperBlockOffset;
 constexpr int kF2fsUuidOffset = kF2fsSuperBlockOffset + 108;
 
-// hw-wrapped key size in bytes
-constexpr int kHwWrappedKeySize = 32;
+// Size of the raw class key associated with a hardware-wrapped key, i.e. what
+// you'd get if you were to unwrap one and also what you need to import to
+// create one.  It's an AES-256-CMAC key, so the size is the AES-256 key size.
+constexpr int kRawClassKeySize = kAes256KeySize;
+
+// Size of the subkeys derived from the raw class key
+constexpr int kInlineEncryptionKeySize = kAes256XtsKeySize;
+constexpr int kSwSecretSize = 32;
 
 std::string Errno() { return std::string(": ") + strerror(errno); }
 
@@ -255,7 +270,7 @@ void RandomBytesForTesting(std::vector<uint8_t> &bytes) {
 }
 
 // Generates a "random" key.  Not secure; this is for testing only.
-std::vector<uint8_t> GenerateTestKey(size_t size) {
+static std::vector<uint8_t> RandomRawKey(size_t size) {
   std::vector<uint8_t> key(size);
   RandomBytesForTesting(key);
   return key;
@@ -550,56 +565,137 @@ bool VerifyDataRandomness(const std::vector<uint8_t> &bytes) {
   return false;
 }
 
-static bool TryPrepareHwWrappedKey(Keymaster &keymaster,
-                                   const std::string &master_key_string,
+static bool TryPrepareHwWrappedKey(Keystore &keystore,
+                                   const std::string &raw_class_key_string,
                                    std::string *exported_key_string,
                                    bool rollback_resistance) {
   // This key is used to drive a CMAC-based KDF
   auto paramBuilder =
-      km::AuthorizationSetBuilder().AesEncryptionKey(kHwWrappedKeySize * 8);
+      km::AuthorizationSetBuilder().AesEncryptionKey(kRawClassKeySize * 8);
   if (rollback_resistance) {
     paramBuilder.Authorization(km::TAG_ROLLBACK_RESISTANCE);
   }
   paramBuilder.Authorization(km::TAG_STORAGE_KEY);
 
   std::string wrapped_key_blob;
-  if (keymaster.importKey(paramBuilder, master_key_string, &wrapped_key_blob) &&
-      keymaster.exportKey(wrapped_key_blob, exported_key_string)) {
+  if (keystore.importKey(paramBuilder, raw_class_key_string,
+                         &wrapped_key_blob) &&
+      keystore.exportKey(wrapped_key_blob, exported_key_string)) {
     return true;
   }
-  // It's fine for Keymaster not to support hardware-wrapped keys, but
+  // It's fine for Keystore not to support hardware-wrapped keys, but
   // if generateKey works, importKey must too.
-  if (keymaster.generateKey(paramBuilder, &wrapped_key_blob) &&
-      keymaster.exportKey(wrapped_key_blob, exported_key_string)) {
+  if (keystore.generateKey(paramBuilder, &wrapped_key_blob) &&
+      keystore.exportKey(wrapped_key_blob, exported_key_string)) {
     ADD_FAILURE() << "generateKey succeeded but importKey failed";
   }
   return false;
 }
 
-bool CreateHwWrappedKey(std::vector<uint8_t> *master_key,
-                        std::vector<uint8_t> *exported_key) {
-  *master_key = GenerateTestKey(kHwWrappedKeySize);
-
-  Keymaster keymaster;
-  if (!keymaster) {
-    ADD_FAILURE() << "Unable to find keymaster";
+static bool ImportAndPrepareHwWrappedV0Key(
+    const std::vector<uint8_t> &raw_class_key,
+    std::vector<uint8_t> *exported_key) {
+  Keystore keystore;
+  if (!keystore) {
+    ADD_FAILURE() << "Unable to find keystore";
     return false;
   }
-  std::string master_key_string(master_key->begin(), master_key->end());
+  std::string raw_class_key_string(raw_class_key.begin(), raw_class_key.end());
   std::string exported_key_string;
   // Make two attempts to create a key, first with and then without
   // rollback resistance.
-  if (TryPrepareHwWrappedKey(keymaster, master_key_string, &exported_key_string,
-                             true) ||
-      TryPrepareHwWrappedKey(keymaster, master_key_string, &exported_key_string,
-                             false)) {
+  if (TryPrepareHwWrappedKey(keystore, raw_class_key_string,
+                             &exported_key_string, true) ||
+      TryPrepareHwWrappedKey(keystore, raw_class_key_string,
+                             &exported_key_string, false)) {
     exported_key->assign(exported_key_string.begin(),
                          exported_key_string.end());
     return true;
   }
   GTEST_LOG_(INFO) << "Skipping test because device doesn't support "
-                      "hardware-wrapped keys";
+                      "legacy-style hardware-wrapped keys";
   return false;
+}
+
+// This matches the limit used by the kernel internally as of v6.17.  It is
+// enough for all known wrapped key implementatations.  It can be increased in
+// the future if needed.
+constexpr size_t BLK_CRYPTO_MAX_HW_WRAPPED_KEY_SIZE = 128;
+
+static bool ImportAndPrepareHwWrappedKey(
+    const std::vector<uint8_t> &raw_class_key,
+    const std::string &raw_blk_device, std::vector<uint8_t> *kernel_key) {
+  // Open the main block device for userdata.
+  android::base::unique_fd fd(
+      open(raw_blk_device.c_str(), O_RDONLY | O_CLOEXEC));
+  if (fd == -1) {
+    ADD_FAILURE() << "Failed to open raw block device " << raw_blk_device
+                  << Errno();
+    return false;
+  }
+
+  // Import the raw key, creating a long-term wrapped key.
+  std::vector<uint8_t> lt_key(BLK_CRYPTO_MAX_HW_WRAPPED_KEY_SIZE);
+  {
+    struct blk_crypto_import_key_arg arg = {
+        .raw_key_ptr = (uintptr_t)raw_class_key.data(),
+        .raw_key_size = raw_class_key.size(),
+        .lt_key_ptr = (uintptr_t)lt_key.data(),
+        .lt_key_size = lt_key.size(),
+    };
+    if (ioctl(fd, BLKCRYPTOIMPORTKEY, &arg) != 0) {
+      // EOPNOTSUPP: kernel knows about BLKCRYPTOIMPORTKEY, but the storage
+      //             device and/or driver doesn't support it
+      // ENOTTY: kernel doesn't know about BLKCRYPTOIMPORTKEY and disk is not a
+      //         SCSI disk, or inline crypto support entirely disabled in kernel
+      // EINVAL: kernel doesn't know about BLKCRYPTOIMPORTKEY and disk is a SCSI
+      //         disk.  (Should be ENOTTY, but the SCSI driver doesn't use the
+      //         correct error code.)
+      if (errno == EOPNOTSUPP || errno == ENOTTY || errno == EINVAL) {
+        // It's fine for hardware-wrapped keys to be unsupported, but if
+        // BLKCRYPTOGENERATEKEY is supported then BLKCRYPTOIMPORTKEY must be
+        // supported as well.  Here, BLKCRYPTOIMPORTKEY is unsupported.  So
+        // verify that BLKCRYPTOGENERATEKEY is unsupported as well.
+        struct blk_crypto_generate_key_arg arg = {
+            .lt_key_ptr = (uintptr_t)lt_key.data(),
+            .lt_key_size = lt_key.size(),
+        };
+        if (ioctl(fd, BLKCRYPTOGENERATEKEY, &arg) == 0) {
+          ADD_FAILURE()
+              << "BLKCRYPTOGENERATEKEY succeeded but BLKCRYPTOIMPORTKEY failed";
+        } else if (errno == EOPNOTSUPP || errno == ENOTTY || errno == EINVAL) {
+          GTEST_LOG_(INFO) << "Skipping test because device doesn't support "
+                              "hardware-wrapped keys";
+          // No failure.  The test case will be skipped.
+        } else {
+          ADD_FAILURE() << "Unexpected error from BLKCRYPTOGENERATEKEY"
+                        << Errno();
+        }
+      } else {
+        ADD_FAILURE() << "Unexpected error from BLKCRYPTOIMPORTKEY" << Errno();
+      }
+      return false;
+    }
+    lt_key.resize(arg.lt_key_size);
+  }
+  GTEST_LOG_(INFO) << "Detected support for BLKCRYPTOIMPORTKEY";
+
+  // Convert the long-term wrapped key to an ephemerally-wrapped key.
+  kernel_key->resize(BLK_CRYPTO_MAX_HW_WRAPPED_KEY_SIZE);
+  {
+    struct blk_crypto_prepare_key_arg arg = {
+        .lt_key_ptr = (uintptr_t)lt_key.data(),
+        .lt_key_size = lt_key.size(),
+        .eph_key_ptr = (uintptr_t)kernel_key->data(),
+        .eph_key_size = kernel_key->size(),
+    };
+    if (ioctl(fd, BLKCRYPTOPREPAREKEY, &arg) != 0) {
+      ADD_FAILURE() << "BLKCRYPTOPREPAREKEY failed" << Errno();
+      return false;
+    }
+    kernel_key->resize(arg.eph_key_size);
+  }
+  return true;
 }
 
 static void PushBigEndian32(uint32_t val, std::vector<uint8_t> *vec) {
@@ -674,48 +770,74 @@ static bool AesCmacKdfHelper(KdfVariant kdf_id, const std::vector<uint8_t> &key,
   return true;
 }
 
-static bool DeriveHwWrappedEncryptionKeyByKdfId(
-    KdfVariant kdf_id, const std::vector<uint8_t> &master_key,
-    std::vector<uint8_t> *enc_key) {
-  std::vector<uint8_t> ctx;
-  std::vector<uint8_t> label;
-  GetKdfContextLabelByKdfId(kdf_id, &ctx, &label);
-  return AesCmacKdfHelper(kdf_id, master_key, label, ctx, kAes256XtsKeySize,
-                          enc_key);
+static bool DeriveInlineEncryptionKey(
+    KdfVariant kdf_id, const std::vector<uint8_t> &raw_class_key,
+    std::vector<uint8_t> *inline_encryption_key) {
+  return AesCmacKdfHelper(kdf_id, raw_class_key,
+                          InlineEncryptionKeyLabels[kdf_id],
+                          InlineEncryptionKeyContexts[kdf_id],
+                          kInlineEncryptionKeySize, inline_encryption_key);
 }
 
-bool DeriveHwWrappedEncryptionKey(const std::vector<uint8_t> &master_key,
-                                  std::vector<uint8_t> *enc_key) {
-  KdfVariant kdf_id;
-  if (!GetKdfVariantId(&kdf_id)) {
+static bool DeriveSwSecret(KdfVariant kdf_id,
+                           const std::vector<uint8_t> &raw_class_key,
+                           std::vector<uint8_t> *sw_secret) {
+  return AesCmacKdfHelper(kdf_id, raw_class_key, SwSecretLabels[kdf_id],
+                          SwSecretContexts[kdf_id], kSwSecretSize, sw_secret);
+}
+
+std::ostream &operator<<(std::ostream &os, KeyType key_type) {
+  switch (key_type) {
+    case KeyType::kRaw:
+      return os << "kRaw";
+    case KeyType::kHwWrappedV0:
+      return os << "kHwWrappedV0";
+    case KeyType::kHwWrapped:
+      return os << "kHwWrapped";
+  }
+  return os << "unknown";
+}
+
+// Generates a storage key of the given type and size.  The size is used only
+// for raw keys.  Returns true if successful or false if unsuccessful.  Adds a
+// gtest failure if unsuccessful, unless generating a hardware-wrapped key was
+// requested and the device does not support it.  In that case, a skip message
+// is printed instead (and false is returned).
+bool GenerateStorageKey(KeyType type, const std::string &raw_blk_device,
+                        size_t size, StorageKey *key) {
+  key->type = type;
+  if (type == KeyType::kRaw) {
+    key->kernel_key = RandomRawKey(size);
+    key->inline_encryption_key = key->kernel_key;
+    key->sw_secret = key->kernel_key;
+    return true;
+  }
+  const std::vector<uint8_t> raw_class_key = RandomRawKey(kRawClassKeySize);
+  if (type == KeyType::kHwWrappedV0) {
+    if (!ImportAndPrepareHwWrappedV0Key(raw_class_key, &key->kernel_key))
+      return false;
+  } else if (type == KeyType::kHwWrapped) {
+    if (!ImportAndPrepareHwWrappedKey(raw_class_key, raw_blk_device,
+                                      &key->kernel_key))
+      return false;
+  } else {
+    ADD_FAILURE() << "Unknown KeyType: " << type;
     return false;
   }
-  return DeriveHwWrappedEncryptionKeyByKdfId(kdf_id, master_key, enc_key);
-}
 
-static bool DeriveHwWrappedRawSecretByKdfId(
-    KdfVariant kdf_id, const std::vector<uint8_t> &master_key,
-    std::vector<uint8_t> *secret) {
-  std::vector<uint8_t> ctx;
-  std::vector<uint8_t> label;
-  GetSwSecretContextLabelByKdfId(kdf_id, &ctx, &label);
-  return AesCmacKdfHelper(kdf_id, master_key, label, ctx, kAes256KeySize,
-                          secret);
-}
-
-bool DeriveHwWrappedRawSecret(const std::vector<uint8_t> &master_key,
-                              std::vector<uint8_t> *secret) {
   KdfVariant kdf_id;
-  if (!GetKdfVariantId(&kdf_id)) {
+  if (!GetKdfVariantId(&kdf_id)) return false;
+  if (!DeriveInlineEncryptionKey(kdf_id, raw_class_key,
+                                 &key->inline_encryption_key))
     return false;
-  }
-  return DeriveHwWrappedRawSecretByKdfId(kdf_id, master_key, secret);
+  if (!DeriveSwSecret(kdf_id, raw_class_key, &key->sw_secret)) return false;
+  return true;
 }
 
 TEST(UtilsTest, TestKdfVariants) {
   std::vector<KdfVariant> kdf_ids = {
       KDF_VARIANT_KDF1, KDF_VARIANT_KDF2, KDF_VARIANT_KDF3,
-      KDF_VARIANT_KDF4, KDF_VARIANT_KDF5,
+      KDF_VARIANT_KDF4, KDF_VARIANT_KDF5, KDF_VARIANT_KDF6,
   };
 
   std::vector<std::vector<uint8_t>> expected_keys = {
@@ -764,6 +886,15 @@ TEST(UtilsTest, TestKdfVariants) {
           0xe6, 0x79, 0x6f, 0xc5, 0x76, 0x02, 0xad, 0x31, 0xdd, 0xd8, 0x5f,
           0x72, 0x79, 0x02, 0x15, 0xed, 0x63, 0x62, 0x0b, 0x47,
       },
+      // "kdf6"
+      {
+          0x87, 0x4a, 0xa4, 0x87, 0x89, 0xc3, 0x34, 0x5b, 0xe9, 0x84, 0x2b,
+          0x51, 0xe5, 0x82, 0x87, 0x88, 0x70, 0x8d, 0xa3, 0xf4, 0x6f, 0x03,
+          0x13, 0x25, 0x4d, 0xa2, 0xad, 0x77, 0x66, 0xaf, 0x61, 0x46, 0xc0,
+          0x09, 0xdd, 0x2f, 0xd3, 0x6c, 0xb0, 0x56, 0x2c, 0x96, 0x62, 0x21,
+          0xf1, 0xe3, 0xf1, 0xef, 0xf4, 0xe8, 0xde, 0xd7, 0x74, 0x43, 0x0e,
+          0x04, 0x88, 0x53, 0x9d, 0xc3, 0x1d, 0x7c, 0x46, 0x59,
+      },
   };
 
   std::vector<std::vector<uint8_t>> expected_secrets = {
@@ -797,29 +928,33 @@ TEST(UtilsTest, TestKdfVariants) {
           0x15, 0x08, 0x7c, 0x12, 0xbb, 0xfb, 0x8e, 0x47, 0x15, 0x14, 0x5b,
           0xc0, 0x6b, 0x59, 0x82, 0xab, 0xd4, 0x19, 0x83, 0x85, 0xb4,
       },
+      // "kdf6"
+      {
+          0xcc, 0xb6, 0x50, 0xfe, 0xc8, 0x57, 0x07, 0xb9, 0xe1, 0x3e, 0x9e,
+          0x09, 0xc6, 0x57, 0x8b, 0xe3, 0x5d, 0x8e, 0x21, 0xd1, 0xc3, 0x85,
+          0x2e, 0xa2, 0x6d, 0x81, 0xde, 0x1a, 0xe4, 0xbd, 0xb5, 0xe6,
+      },
   };
 
   ASSERT_EQ(kdf_ids.size(), KDF_VARIANT_COUNT);
   ASSERT_EQ(expected_keys.size(), KDF_VARIANT_COUNT);
   ASSERT_EQ(expected_secrets.size(), KDF_VARIANT_COUNT);
 
-  const std::vector<uint8_t> master_key = {
+  const std::vector<uint8_t> raw_class_key = {
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   };
 
-  GTEST_LOG_(INFO) << "Master Key: " << BytesToHex(master_key);
+  GTEST_LOG_(INFO) << "Raw Class Key: " << BytesToHex(raw_class_key);
   for (size_t i = 0; i < KDF_VARIANT_COUNT; i++) {
     std::vector<uint8_t> out_key;
-    EXPECT_TRUE(
-        DeriveHwWrappedEncryptionKeyByKdfId(kdf_ids[i], master_key, &out_key));
+    EXPECT_TRUE(DeriveInlineEncryptionKey(kdf_ids[i], raw_class_key, &out_key));
     GTEST_LOG_(INFO) << "Key        (id: " << i << "): " << BytesToHex(out_key);
     GTEST_LOG_(INFO) << "Exp Key    (id: " << i
                      << "): " << BytesToHex(expected_keys[i]);
     EXPECT_EQ(out_key, expected_keys[i]);
     std::vector<uint8_t> out_sec;
-    EXPECT_TRUE(
-        DeriveHwWrappedRawSecretByKdfId(kdf_ids[i], master_key, &out_sec));
+    EXPECT_TRUE(DeriveSwSecret(kdf_ids[i], raw_class_key, &out_sec));
     GTEST_LOG_(INFO) << "Secret     (id: " << i << "): " << BytesToHex(out_sec);
     GTEST_LOG_(INFO) << "Exp Secret (id: " << i
                      << "): " << BytesToHex(expected_secrets[i]);

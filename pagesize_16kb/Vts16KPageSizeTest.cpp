@@ -20,16 +20,35 @@
 #include <elf.h>
 #include <elfutils/elf-file.h>
 #include <gtest/gtest.h>
+#include <meminfo/sysmeminfo.h>
 #include <procinfo/process_map.h>
+#include <iomanip>
 
 using ::android::elfutils::ElfFile;
 
 class Vts16KPageSizeTest : public ::testing::Test {
   protected:
+    // Android API level that the vendor partition (vendor image) currently conforms to. (previously
+    // numbered in same style as Android API level but now it says that if the device's currently
+    // installed vendor software is modern enough to meet the YYYYMM requirements)
     static int VendorApiLevel() {
         // "ro.vendor.api_level" is added in Android T.
         // Undefined indicates S or below
         return android::base::GetIntProperty("ro.vendor.api_level", __ANDROID_API_S__);
+    }
+
+    static int BoardApiLevel() {
+        int api_level = android::base::GetIntProperty("ro.board.api_level", 0);
+        if (api_level == 0) {
+            // Vendor API level that a specific chipset (SoC) was first signed on GRF.
+            // This value is missing for non-GRF devices.
+            api_level = android::base::GetIntProperty("ro.board.first_api_level", 202604);
+        }
+        return api_level;
+    }
+
+    static int ProductFirstApiLevel() {
+        return android::base::GetIntProperty("ro.product.first_api_level", 0);
     }
 
     static int ProductPageSize() {
@@ -73,6 +92,21 @@ class Vts16KPageSizeTest : public ::testing::Test {
             return 0x1000;
         }
     }
+
+    // Returns the total memory of the device in bytes.
+    static uint64_t GetTotalMemoryBytes() {
+        std::string ddr_size_str = android::base::GetProperty("ro.boot.ddr_size", "");
+        if (!ddr_size_str.empty()) {
+            auto memoryBytes = android::meminfo::ParseSizeToBytes(ddr_size_str);
+            if (memoryBytes.has_value()) {
+                return *memoryBytes;
+            }
+        }
+
+        return 0;
+    }
+
+    bool IsDeviceArm64() { return mArch == "arm64" || mArch == "aarch64"; }
 
     const std::string mArch = Architecture();
 };
@@ -142,8 +176,12 @@ TEST_F(Vts16KPageSizeTest, BootPageSize) {
 TEST_F(Vts16KPageSizeTest, ProcessVmasArePageAligned) {
     ASSERT_TRUE(android::procinfo::ReadProcessMaps(
             getpid(), [&](const android::procinfo::MapInfo& mapinfo) {
-                EXPECT_EQ(mapinfo.start % getpagesize(), 0u) << mapinfo.start;
-                EXPECT_EQ(mapinfo.end % getpagesize(), 0u) << mapinfo.end;
+                EXPECT_EQ(mapinfo.start % getpagesize(), 0u)
+                        << "Start: 0x" << std::hex << mapinfo.start << " of " << mapinfo.name
+                        << " is not page-aligned";
+                EXPECT_EQ(mapinfo.end % getpagesize(), 0u)
+                        << "End: 0x" << std::hex << mapinfo.end << " of " << mapinfo.name
+                        << " is not page-aligned";
             }));
 }
 
@@ -154,6 +192,8 @@ TEST_F(Vts16KPageSizeTest, ProcessVmasArePageAligned) {
  */
 void fault_file_pages(const android::procinfo::MapInfo& mapinfo) {
     std::vector<uint8_t> first_bytes;
+
+    if (mapinfo.start == mapinfo.end) exit(0);
 
     for (size_t i = mapinfo.start; i < mapinfo.end; i += getpagesize()) {
         first_bytes.push_back(*(reinterpret_cast<uint8_t*>(i)));
@@ -242,4 +282,54 @@ TEST_F(Vts16KPageSizeTest, PackageManagerDisableBackCompat) {
     }
 
     setUnsetPackageManagerCompat();
+}
+
+/**
+ * Checks if the device which has set ro.board.first_api_level or ro.board.api_level to 202604
+ * implements the 16 KB dev option by checking if the property ro.product.build.16k_page.enabled
+ * is true
+ */
+TEST_F(Vts16KPageSizeTest, DeviceOption16KBEnabled) {
+    if (android::base::GetBoolProperty("ro.hardware.16kb_cpu_unsupported", false)) {
+        GTEST_SKIP() << "16 KB developer option not required if CPU is unsupported.";
+    }
+
+    if (android::base::GetBoolProperty("ro.hardware.16kb_hardware_unsupported", false)) {
+        GTEST_SKIP() << "16 KB developer option not required if hardware is unsupported.";
+    }
+
+    int productPageSize = ProductPageSize();
+    if (productPageSize == 16384) {
+        GTEST_SKIP() << "Developer option for 16 KB page size is required for devices booting with "
+                        "4 KB page size!";
+    }
+
+    if (!IsDeviceArm64()) {
+        GTEST_SKIP()
+                << "Developer option for 16 KB page size is required for devices running on arm64!";
+    }
+
+    // Also note the VendorApiLevel() in test setup which requires this entire test suite to run
+    // on ro.vendor.api_level >= 202404.
+    int board_api_level = BoardApiLevel();
+    if (board_api_level < 202604) {
+        GTEST_SKIP() << "Developer option for 16 KB page size is not required for board api level "
+                     << board_api_level;
+    }
+
+    // Skip the test if device has been already launched with Android version older than C.
+    int product_first_api_level = ProductFirstApiLevel();
+    if (product_first_api_level < 37 /* Android 17 */) {
+        GTEST_SKIP() << "Developer option for 16 KB page size is not required for product api level "
+                     << product_first_api_level;
+    }
+
+    uint64_t totalMemoryBytes = GetTotalMemoryBytes();
+    ASSERT_TRUE(totalMemoryBytes != 0);
+    uint64_t eight_gb_bytes = 8ULL * 1000 * 1000 * 1000;
+    if (totalMemoryBytes < eight_gb_bytes) {
+        GTEST_SKIP() << "Device has less than 8GB of RAM, skipping test.";
+    }
+
+    ASSERT_TRUE(android::base::GetBoolProperty("ro.product.build.16k_page.enabled", false));
 }
