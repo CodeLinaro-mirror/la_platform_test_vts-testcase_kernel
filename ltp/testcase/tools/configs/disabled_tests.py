@@ -75,8 +75,6 @@ DISABLED_TESTS = {
     'syscalls.epoll_pwait05_64bit',  # b/514014833
     'syscalls.epoll_pwait06_32bit',  # b/514008449
     'syscalls.epoll_pwait06_64bit',  # b/514008449
-    'syscalls.file_attr01_32bit',   # b/503332575
-    'syscalls.file_attr01_64bit',   # b/503332575
     'syscalls.io_pgetevents01_32bit',  # b/191247131
     'syscalls.io_pgetevents02_32bit',  # b/191247132
     'syscalls.ioctl_loop01_32bit',  # b/191224819
