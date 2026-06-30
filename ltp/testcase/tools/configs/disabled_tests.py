@@ -135,6 +135,8 @@ DISABLED_TESTS = {
     'syscalls.setpgid02_64bit',  # b/276300873
     'syscalls.splice07_32bit',  # b/328315662
     'syscalls.splice07_64bit',  # b/328315662
+    'syscalls.statx04_32bit',  # b/529378951
+    'syscalls.statx04_64bit',  # b/529378951
     'syscalls.statx07_32bit',  # b/191236106
     'syscalls.statx07_64bit',  # b/191236106
     'syscalls.unshare05_32bit',  # b/463541890

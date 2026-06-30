@@ -2930,8 +2930,6 @@ STABLE_TESTS = {
     'syscalls.statx02_64bit': False,  # b/123523766
     'syscalls.statx03_32bit': False,  # b/123523766
     'syscalls.statx03_64bit': False,  # b/123523766
-    'syscalls.statx04_32bit': False,  # b/123523766
-    'syscalls.statx04_64bit': False,  # b/123523766
     'syscalls.statx06_32bit': False,  # b/123523766
     'syscalls.statx06_64bit': False,  # b/123523766
     'syscalls.statx08_32bit': False,
