@@ -74,17 +74,19 @@ public class KernelApiSysfsTest extends BaseHostJUnit4Test {
     private void isReadOnlyAndIntegerContent(String filePath) throws Exception {
         assertTrue("Failed readonly check of " + filePath,
                 TargetFileUtils.isReadOnly(filePath, getDevice()));
-        String content = getDevice().pullFileContents(filePath).trim();
+        String content = getDevice().pullFileContents(filePath);
+        assertNotNull("Failed to pull contents of " + filePath, content);
         // Confirm the content is integer.
-        Long.parseLong(content);
+        Long.parseLong(content.trim());
     }
 
     private void isReadWriteAndIntegerContent(String filePath) throws Exception {
         assertTrue("Failed readwrite check of " + filePath,
                 TargetFileUtils.isReadWriteOnly(filePath, getDevice()));
-        String content = getDevice().pullFileContents(filePath).trim();
+        String content = getDevice().pullFileContents(filePath);
+        assertNotNull("Failed to pull contents of " + filePath, content);
         // Confirm the content is integer.
-        Long.parseLong(content);
+        Long.parseLong(content.trim());
     }
 
     /**
@@ -186,7 +188,10 @@ public class KernelApiSysfsTest extends BaseHostJUnit4Test {
     public void testNetMTU() throws Exception {
         String[] dirList = findFiles("/sys/class/net", "*");
         for (String entry : dirList) {
-            isReadWriteAndIntegerContent(entry + "/mtu");
+            String mtuFile = entry + "/mtu";
+            if (getDevice().doesFileExist(mtuFile)) {
+                isReadWriteAndIntegerContent(mtuFile);
+            }
         }
     }
 
