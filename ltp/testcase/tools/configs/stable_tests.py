@@ -387,8 +387,6 @@ STABLE_TESTS = {
     'fs.inode01_64bit': False,
     'fs.lftest01_32bit': False,
     'fs.lftest01_64bit': False,
-    'fs.linker01_32bit': False,
-    'fs.linker01_64bit': False,
     'fs.openfile01_32bit': False,
     'fs.openfile01_64bit': False,
     'fs.stream01_32bit': False,
