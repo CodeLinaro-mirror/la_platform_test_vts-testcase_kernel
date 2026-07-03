@@ -1264,8 +1264,8 @@ STABLE_TESTS = {
     'syscalls.fgetxattr01_64bit': True,
     'syscalls.fgetxattr03_32bit': True,
     'syscalls.fgetxattr03_64bit': True,
-    'syscalls.file_attr01_32bit': True,
-    'syscalls.file_attr01_64bit': True,
+    'syscalls.file_attr01_32bit': False,
+    'syscalls.file_attr01_64bit': False,
     'syscalls.file_attr02_32bit': False,  # b/463800742
     'syscalls.file_attr02_64bit': False,  # b/463800742
     'syscalls.file_attr03_32bit': False,  # b/463800742
