@@ -1,4 +1,9 @@
-STABLE_TESTS = {
+# This dictionary defines the tests that are part of the LTP test suite and how they are handled.
+# - True: The test is strictly mandatory. It must pass. Any failure, including exit code 32 (TCONF / skip),
+#         is treated as a hard failure by Tradefed.
+# - False: The test is skippable. If the test encounters an unsupported configuration and returns exit
+#          code 32 (TCONF), Tradefed will gracefully ignore it (reported as Ignored instead of Failed).
+MANDATORY_TESTS = {
     'commands.cp01_32bit': False,
     'commands.cp01_64bit': False,
     'commands.cpio01_32bit': False,
