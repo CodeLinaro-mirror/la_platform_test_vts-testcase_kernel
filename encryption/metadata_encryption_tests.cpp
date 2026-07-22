@@ -175,10 +175,12 @@ void DmDefaultKeyTest::SetUp() {
   ASSERT_TRUE(GetFilesystemInfo(kTestMountpoint, &fs_info));
   raw_blk_device_ = fs_info.disk_map[0].raw_blk_device;
 
-  dm_->DeleteDevice(test_dm_device_name_.c_str());
+  dm_->DeleteDevice(test_dm_device_name_, std::chrono::seconds(5));
 }
 
-void DmDefaultKeyTest::TearDown() { dm_->DeleteDevice(test_dm_device_name_); }
+void DmDefaultKeyTest::TearDown() {
+  dm_->DeleteDevice(test_dm_device_name_, std::chrono::seconds(5));
+}
 
 // Creates the test dm-default-key mapping using the given key and settings.
 // If the dm device creation fails, then it is assumed the kernel doesn't
