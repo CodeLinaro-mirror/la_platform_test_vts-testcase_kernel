@@ -244,19 +244,18 @@ void DmDefaultKeyTest::VerifyDecryption(const StorageKey &key,
 
   // Initialize the IV for crypto sector 0.
   ASSERT_GE(cipher.ivsize(), sizeof(__le64));
-  std::unique_ptr<__le64> iv(new (::operator new(cipher.ivsize())) __le64);
-  memset(iv.get(), 0, cipher.ivsize());
+  std::vector<__le64> iv((cipher.ivsize() + 7) / 8, 0);
 
   // Encrypt each sector.
   std::vector<uint8_t> encrypted_data(kTestDataBytes);
   static_assert(kTestDataBytes % kCryptoSectorSize == 0);
   for (size_t i = 0; i < kTestDataBytes; i += kCryptoSectorSize) {
     ASSERT_TRUE(cipher.Encrypt(
-        key.inline_encryption_key, reinterpret_cast<const uint8_t *>(iv.get()),
+        key.inline_encryption_key, reinterpret_cast<const uint8_t*>(iv.data()),
         &decrypted_data[i], &encrypted_data[i], kCryptoSectorSize));
 
     // Update the IV by incrementing the crypto sector number.
-    *iv = cpu_to_le64(le64_to_cpu(*iv) + 1);
+    iv[0] = cpu_to_le64(le64_to_cpu(iv[0]) + 1);
   }
 
   ASSERT_EQ(encrypted_data, raw_data);
