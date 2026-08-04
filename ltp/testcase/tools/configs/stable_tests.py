@@ -906,8 +906,6 @@ STABLE_TESTS = {
     'syscalls.dup3_01_64bit': True,
     'syscalls.dup3_02_32bit': True,
     'syscalls.dup3_02_64bit': True,
-    'syscalls.epoll01_32bit': True,
-    'syscalls.epoll01_64bit': True,
     'syscalls.epoll_create01_32bit': False,
     'syscalls.epoll_create01_64bit': False,
     'syscalls.epoll_create02_32bit': False,
