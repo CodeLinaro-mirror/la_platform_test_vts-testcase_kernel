@@ -248,9 +248,9 @@ static void AdiantumHash(const uint8_t key[kAdiantumHashKeySize],
   uint32_t nh_key_words[kNHKeyWords];
   uint8_t header[kPoly1305BlockSize + kAdiantumIVSize];
   const int num_nh_blocks = (msglen + kNHBlockSize - 1) / kNHBlockSize;
-  std::unique_ptr<uint8_t> nh_hashes(new uint8_t[num_nh_blocks * kNHHashSize]);
+  std::vector<uint8_t> nh_hashes(num_nh_blocks * kNHHashSize);
   const int padded_msglen = round_up(msglen, kNHMessageUnit);
-  std::unique_ptr<uint8_t> padded_msg(new uint8_t[padded_msglen]);
+  std::vector<uint8_t> padded_msg(padded_msglen);
   uint8_t hash1[kPoly1305HashSize], hash2[kPoly1305HashSize];
   int i;
 
@@ -264,15 +264,15 @@ static void AdiantumHash(const uint8_t key[kAdiantumHashKeySize],
   Poly1305(header_poly_key, header, sizeof(header), hash1);
 
   // Hash NH hashes of message blocks using second Poly1305 key
-  // (using a super naive way of handling the padding)
-  memcpy(padded_msg.get(), msg, msglen);
-  memset(&padded_msg.get()[msglen], 0, padded_msglen - msglen);
+  // (using a super naive way of handling the padding).
+  // std::vector zero-initialized the padding already.
+  memcpy(padded_msg.data(), msg, msglen);
   for (i = 0; i < num_nh_blocks; i++) {
-    NH(nh_key_words, &padded_msg.get()[i * kNHBlockSize],
+    NH(nh_key_words, &padded_msg[i * kNHBlockSize],
        std::min(kNHBlockSize, padded_msglen - (i * kNHBlockSize)),
-       &nh_hashes.get()[i * kNHHashSize]);
+       &nh_hashes[i * kNHHashSize]);
   }
-  Poly1305(msg_poly_key, nh_hashes.get(), num_nh_blocks * kNHHashSize, hash2);
+  Poly1305(msg_poly_key, nh_hashes.data(), num_nh_blocks * kNHHashSize, hash2);
 
   // Add the two hashes together to get the final hash
   le128_add(result, hash1, hash2);

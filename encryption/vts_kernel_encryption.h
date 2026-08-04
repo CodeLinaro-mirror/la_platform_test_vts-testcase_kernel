@@ -18,12 +18,32 @@
 #include <gtest/gtest.h>
 #include <stdint.h>
 
+#include <string.h>
+#include <memory>
+#include <new>
 #include <ostream>
 #include <string>
 #include <vector>
 
 namespace android {
 namespace kernel {
+
+struct UnsizedDelete {
+  template <typename T>
+  void operator()(T* p) const {
+    ::operator delete(p);
+  }
+};
+
+// Dynamically allocates and zero-initializes a C-style struct with a trailing
+// flexible array. 'allocsize' must be the base size plus the flex array size in
+// bytes; it should be computed using an offsetof expression.
+template <typename T>
+std::unique_ptr<T, UnsizedDelete> NewCStructWithFlexArray(size_t allocsize) {
+  void* mem = ::operator new(allocsize);
+  memset(mem, 0, allocsize);
+  return std::unique_ptr<T, UnsizedDelete>(new (mem) T);
+}
 
 class Cipher {
  public:

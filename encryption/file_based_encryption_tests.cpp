@@ -285,10 +285,8 @@ static bool ReadRawDataOfFile(int fd, const FilesystemInfo &fs_info,
   ScopedFsFreezer freezer(fd);
 
   // Query the file's extents.
-  size_t allocsize = offsetof(struct fiemap, fm_extents[max_extents]);
-  std::unique_ptr<struct fiemap> map(
-      new (::operator new(allocsize)) struct fiemap);
-  memset(map.get(), 0, allocsize);
+  auto map = NewCStructWithFlexArray<struct fiemap>(
+      offsetof(struct fiemap, fm_extents[max_extents]));
   map->fm_flags = 0;
   map->fm_length = UINT64_MAX;
   map->fm_extent_count = max_extents;
@@ -627,10 +625,8 @@ void FBEPolicyTestBase::TearDownBase() {
 // unless required=false and the error is due to FS_IOC_ADD_ENCRYPTION_KEY
 // failing with EINVAL, EBADMSG, or EOPNOTSUPP.
 bool FBEPolicyTestBase::AddStorageKey(const StorageKey &key, bool required) {
-  size_t allocsize = sizeof(struct fscrypt_add_key_arg) + key.kernel_key.size();
-  std::unique_ptr<struct fscrypt_add_key_arg> arg(
-      new (::operator new(allocsize)) struct fscrypt_add_key_arg);
-  memset(arg.get(), 0, allocsize);
+  auto arg = NewCStructWithFlexArray<struct fscrypt_add_key_arg>(
+      offsetof(struct fscrypt_add_key_arg, raw[key.kernel_key.size()]));
   arg->key_spec.type = FSCRYPT_KEY_SPEC_TYPE_IDENTIFIER;
   switch (key.type) {
     case KeyType::kRaw:
