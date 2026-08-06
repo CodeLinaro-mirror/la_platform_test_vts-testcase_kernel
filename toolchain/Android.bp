@@ -12,8 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+team {
+    name: "android_llvm_team",
+    trendy_team_id: "5990701120487424",
+}
+
 package {
     default_applicable_licenses: ["Android-Apache-2.0"],
+    default_team: "android_llvm_team",
 }
 
 cc_test {
