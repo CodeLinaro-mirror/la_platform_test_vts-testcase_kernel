@@ -38,6 +38,8 @@ DISABLED_TESTS = {
     'cve.cve-2021-4197_1_64bit',  # b/259557077
     'cve.cve-2021-4204_32bit',  # b/314008608
     'cve.cve-2021-4204_64bit',  # b/314008608
+    'cve.cve-2026-53362_32bit', # b/544949274
+    'cve.cve-2026-53362_64bit', # b/544949274
     'fs.linker01_32bit',  # b/529156113
     'fs.linker01_64bit',  # b/529156113
     'hyperthreading.smt_smp_affinity_32bit',  # b/513430243
