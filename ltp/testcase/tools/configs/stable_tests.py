@@ -616,8 +616,8 @@ STABLE_TESTS = {
     'nptl.nptl01_64bit': False,
     'power_management_tests.cpufreq_intel_32bit': True,
     'power_management_tests.cpufreq_intel_64bit': True,
-    'power_management_tests.high_freq_hwp_cap_cppc_32bit': True,
-    'power_management_tests.high_freq_hwp_cap_cppc_64bit': True,
+    'power_management_tests.high_freq_hwp_cap_cppc_32bit': False,  # b/544961212
+    'power_management_tests.high_freq_hwp_cap_cppc_64bit': False,  # b/544961212
     'power_management_tests.rfim01_32bit': True,
     'power_management_tests.rfim01_64bit': True,
     'power_management_tests.runpwtests03_32bit': False,
