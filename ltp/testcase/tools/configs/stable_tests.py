@@ -3168,8 +3168,8 @@ STABLE_TESTS = {
     'syscalls.userfaultfd01_64bit': False,
     'syscalls.userfaultfd06_32bit': False,  # b/514013629
     'syscalls.userfaultfd06_64bit': False,  # b/514013629
-    'syscalls.userfaultfd07_32bit': True,
-    'syscalls.userfaultfd07_64bit': True,
+    'syscalls.userfaultfd07_32bit': False,  # b/545018216
+    'syscalls.userfaultfd07_64bit': False,  # b/545018216
     'syscalls.ustat01_32bit': True,
     'syscalls.ustat01_64bit': False,  # b/112484619
     'syscalls.ustat02_32bit': True,
