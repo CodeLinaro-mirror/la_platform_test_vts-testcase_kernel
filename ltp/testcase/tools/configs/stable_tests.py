@@ -513,8 +513,6 @@ STABLE_TESTS = {
     'kernel_misc.block_dev_64bit': False,
     'kernel_misc.fw_load01_32bit': True,
     'kernel_misc.fw_load01_64bit': True,
-    'kernel_misc.fw_load02_32bit': True,
-    'kernel_misc.fw_load02_64bit': True,
     'kernel_misc.lock_torture_32bit': False,
     'kernel_misc.lock_torture_64bit': False,
     'kernel_misc.ltp_acpi_32bit': False,

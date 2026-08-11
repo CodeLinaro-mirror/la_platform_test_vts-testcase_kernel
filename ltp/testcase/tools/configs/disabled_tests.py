@@ -48,6 +48,8 @@ DISABLED_TESTS = {
     'hyperthreading.smt_smp_enabled_64bit',  # b/513429209
     'kernel_misc.cpufreq_boost_32bit',  # b/397429079
     'kernel_misc.cpufreq_boost_64bit',  # b/397429079
+    'kernel_misc.fw_load02_32bit',  # b/544958630
+    'kernel_misc.fw_load02_64bit',  # b/544958630
     'kernel_misc.zram01_32bit',  # b/191226875
     'kernel_misc.zram01_64bit',  # b/191226875
     'kernel_misc.zram02_32bit',  # b/191227531
