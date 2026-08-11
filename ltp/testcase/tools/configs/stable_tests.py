@@ -618,8 +618,8 @@ STABLE_TESTS = {
     'power_management_tests.cpufreq_intel_64bit': False,  # b/544956759
     'power_management_tests.high_freq_hwp_cap_cppc_32bit': False,  # b/544961212
     'power_management_tests.high_freq_hwp_cap_cppc_64bit': False,  # b/544961212
-    'power_management_tests.rfim01_32bit': True,
-    'power_management_tests.rfim01_64bit': True,
+    'power_management_tests.rfim01_32bit': False,  # b/544960312
+    'power_management_tests.rfim01_64bit': False,  # b/544960312
     'power_management_tests.runpwtests03_32bit': False,
     'power_management_tests.runpwtests03_64bit': False,
     'power_management_tests.runpwtests04_32bit': False,
