@@ -1695,8 +1695,8 @@ STABLE_TESTS = {
     'syscalls.io_uring01_64bit': False,
     'syscalls.io_uring03_32bit': True,
     'syscalls.io_uring03_64bit': True,
-    'syscalls.io_uring04_32bit': True,
-    'syscalls.io_uring04_64bit': True,
+    'syscalls.io_uring04_32bit': False,  # b/544960235
+    'syscalls.io_uring04_64bit': False,  # b/544960235
     'syscalls.ioctl01_32bit': True,
     'syscalls.ioctl01_64bit': True,
     'syscalls.ioctl02_32bit': True,
