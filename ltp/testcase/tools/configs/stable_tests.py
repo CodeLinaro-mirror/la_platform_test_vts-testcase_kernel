@@ -463,8 +463,8 @@ STABLE_TESTS = {
     'hugetlb.hugemmap04_64bit': False,
     'hugetlb.hugemmap06_32bit': False,
     'hugetlb.hugemmap06_64bit': False,
-    'hugetlb.hugemmap35_32bit': True,
-    'hugetlb.hugemmap35_64bit': True,
+    'hugetlb.hugemmap35_32bit': False,  # b/544955249
+    'hugetlb.hugemmap35_64bit': False,  # b/544955249
     'ima.ima_conditionals_fgroup_32bit': True,
     'ima.ima_conditionals_fgroup_64bit': True,
     'ima.ima_conditionals_fowner_32bit': True,
