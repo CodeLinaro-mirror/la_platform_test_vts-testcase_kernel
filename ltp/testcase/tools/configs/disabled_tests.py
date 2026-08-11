@@ -137,6 +137,8 @@ DISABLED_TESTS = {
     'syscalls.semctl09_64bit',  # b/191227035
     'syscalls.setpgid02_32bit',  # b/276300873
     'syscalls.setpgid02_64bit',  # b/276300873
+    'syscalls.setsockopt11_32bit', # b/544963110
+    'syscalls.setsockopt11_64bit', # b/544963110
     'syscalls.splice07_32bit',  # b/328315662
     'syscalls.splice07_64bit',  # b/328315662
     'syscalls.statx04_32bit',  # b/529378951

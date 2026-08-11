@@ -2820,8 +2820,6 @@ STABLE_TESTS = {
     'syscalls.setsockopt01_64bit': True,
     'syscalls.setsockopt08_32bit': False,
     'syscalls.setsockopt08_64bit': False,
-    'syscalls.setsockopt11_32bit': True,
-    'syscalls.setsockopt11_64bit': True,
     'syscalls.settimeofday01_32bit': True,
     'syscalls.settimeofday01_64bit': True,
     'syscalls.settimeofday02_32bit': True,
