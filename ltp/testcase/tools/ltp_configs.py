@@ -117,6 +117,7 @@ TEST_SUITES = [
     'pty',
     'sched',
     'syscalls',
+    'thermal',
     'tracing',
 ]
 

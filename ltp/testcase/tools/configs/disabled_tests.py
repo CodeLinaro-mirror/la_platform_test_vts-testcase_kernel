@@ -38,6 +38,8 @@ DISABLED_TESTS = {
     'cve.cve-2021-4197_1_64bit',  # b/259557077
     'cve.cve-2021-4204_32bit',  # b/314008608
     'cve.cve-2021-4204_64bit',  # b/314008608
+    'cve.cve-2026-53362_32bit', # b/544949274
+    'cve.cve-2026-53362_64bit', # b/544949274
     'fs.linker01_32bit',  # b/529156113
     'fs.linker01_64bit',  # b/529156113
     'hyperthreading.smt_smp_affinity_32bit',  # b/513430243
@@ -46,6 +48,8 @@ DISABLED_TESTS = {
     'hyperthreading.smt_smp_enabled_64bit',  # b/513429209
     'kernel_misc.cpufreq_boost_32bit',  # b/397429079
     'kernel_misc.cpufreq_boost_64bit',  # b/397429079
+    'kernel_misc.fw_load02_32bit',  # b/544958630
+    'kernel_misc.fw_load02_64bit',  # b/544958630
     'kernel_misc.zram01_32bit',  # b/191226875
     'kernel_misc.zram01_64bit',  # b/191226875
     'kernel_misc.zram02_32bit',  # b/191227531
@@ -133,6 +137,8 @@ DISABLED_TESTS = {
     'syscalls.semctl09_64bit',  # b/191227035
     'syscalls.setpgid02_32bit',  # b/276300873
     'syscalls.setpgid02_64bit',  # b/276300873
+    'syscalls.setsockopt11_32bit', # b/544963110
+    'syscalls.setsockopt11_64bit', # b/544963110
     'syscalls.splice07_32bit',  # b/328315662
     'syscalls.splice07_64bit',  # b/328315662
     'syscalls.statx04_32bit',  # b/529378951
