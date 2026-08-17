@@ -22,7 +22,7 @@ from importlib import resources
 import ltp_configs
 import ltp_enums
 import test_case
-from configs import stable_tests
+from configs import mandatory_tests
 from configs import disabled_tests
 from common import filter_utils
 from typing import Set, Optional, List, Callable
@@ -43,7 +43,7 @@ class LtpTestCases(object):
     def __init__(self, filter_func: Callable):
         self._filter_func = filter_func
         self._ltp_tests_filter = filter_utils.Filter(
-            set(stable_tests.STABLE_TESTS.keys()),
+            set(mandatory_tests.MANDATORY_TESTS.keys()),
             disabled_tests.DISABLED_TESTS,
             enable_regex=True)
         self._ltp_tests_filter.ExpandBitness()
@@ -231,7 +231,7 @@ class LtpTestCases(object):
                     continue
 
             if not testcase.is_staging:
-                if stable_tests.STABLE_TESTS.get(test_display_name, False):
+                if mandatory_tests.MANDATORY_TESTS.get(test_display_name, False):
                     testcase.is_mandatory = True
 
             if is_hwasan:
