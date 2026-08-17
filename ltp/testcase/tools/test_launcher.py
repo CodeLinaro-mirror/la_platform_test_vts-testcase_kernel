@@ -34,11 +34,11 @@ class LTPConfigTest(unittest.TestCase):
         return stable_key
 
     def get_parsed_tests(self, no_suffix=False):
-        from configs import stable_tests
+        from configs import mandatory_tests
         from configs import disabled_tests
 
         return {
-            "STABLE_TESTS": set(self.stable_test_entry_name(t, no_suffix) for t in stable_tests.STABLE_TESTS),
+            "MANDATORY_TESTS": set(self.stable_test_entry_name(t, no_suffix) for t in mandatory_tests.MANDATORY_TESTS),
             "DISABLED_TESTS": disabled_tests.DISABLED_TESTS,
             "DISABLED_TESTS_HWASAN": disabled_tests.DISABLED_TESTS_HWASAN,
         }
@@ -46,7 +46,7 @@ class LTPConfigTest(unittest.TestCase):
     def test_configs_correct_format(self):
         parsed_tests = self.get_parsed_tests()
 
-        for container in ["STABLE_TESTS", "DISABLED_TESTS", "DISABLED_TESTS_HWASAN"]:
+        for container in ["MANDATORY_TESTS", "DISABLED_TESTS", "DISABLED_TESTS_HWASAN"]:
             with self.subTest(container=container):
                 test_syntax = re.compile(r"\A[\w|-]+\.[\w|-]+_(32|64)bit\Z")
                 for t in parsed_tests[container]:
@@ -58,13 +58,13 @@ class LTPConfigTest(unittest.TestCase):
 
         """
         DISABLED_TESTS_HWASAN is currently ignored for matching with
-        STABLE_TESTS. This because tests in DISABLED_TESTS_HWASAN can be
+        MANDATORY_TESTS. This because tests in DISABLED_TESTS_HWASAN can be
         executed on non-HWASAN devices.
         """
 
         multiple_occurrences = {}
 
-        for container_name in ["STABLE_TESTS", "DISABLED_TESTS_HWASAN"]:
+        for container_name in ["MANDATORY_TESTS", "DISABLED_TESTS_HWASAN"]:
             container_collisions = {}
             for test in parsed_tests[container_name]:
                 """

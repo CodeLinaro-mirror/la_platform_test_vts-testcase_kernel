@@ -24,7 +24,7 @@ python_test_host {
     main: "test_launcher.py",
     srcs: [
         "configs/disabled_tests.py",
-        "configs/stable_tests.py",
+        "configs/mandatory_tests.py",
         "test_launcher.py",
     ],
 }
