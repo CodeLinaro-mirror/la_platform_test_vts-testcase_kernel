@@ -38,7 +38,8 @@ using android::storage_literals::operator""_MiB;
 namespace android {
 
 android::base::Result<void> Lz4DecompressLegacy(const char* input,
-                                                const char* output) {
+                                                const char* output,
+                                                size_t offset) {
   constexpr uint32_t lz4_legacy_magic = 0x184C2102;
   constexpr auto lz4_legacy_block_size = 8_MiB;
 
@@ -50,6 +51,11 @@ android::base::Result<void> Lz4DecompressLegacy(const char* input,
   unique_fd ifd(TEMP_FAILURE_RETRY(open(input, O_RDONLY | O_CLOEXEC)));
   if (!ifd.ok()) {
     return ErrnoError() << "open(" << input << ", O_RDONLY)";
+  }
+  if (offset > 0) {
+    if (lseek(ifd.get(), offset, SEEK_SET) == -1) {
+      return ErrnoError() << "lseek(" << input << ", " << offset << ")";
+    }
   }
   unique_fd ofd(TEMP_FAILURE_RETRY(
       open(output, O_WRONLY | O_CREAT | O_CLOEXEC | O_TRUNC, 0640)));

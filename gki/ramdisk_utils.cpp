@@ -15,10 +15,16 @@
  */
 #include "ramdisk_utils.h"
 
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <iostream>
+
 #include <android-base/file.h>
 #include <android-base/result.h>
+#include <android-base/unique_fd.h>
 #include <bootimg.h>
-#include <iostream>
 
 #include "cpio.h"
 #include "lz4_legacy.h"
@@ -146,42 +152,50 @@ ExtractVendorRamdisksRaw(const std::string &vendor_boot_path) {
   return vendor_ramdisk_content_files;
 }
 
+android::base::Result<std::unique_ptr<TemporaryDir>> DecompressAndExtractRamdisk(
+    const std::string& raw_ramdisk_path, bool is_x86_64) {
+  size_t offset = 0;
+  // Early microcode CPIO archives are only prepended on x86_64 architecture.
+  if (is_x86_64) {
+    auto prepended_cpio_size = android::GetPrependedCpioSize(raw_ramdisk_path);
+    if (!prepended_cpio_size.ok()) return prepended_cpio_size.error();
+    offset = *prepended_cpio_size;
+  }
+
+  TemporaryFile decompressed;
+  // TODO: b/374932907 -- Verify if this assumption is correct,
+  //   if not add logic to support Gzip, or uncompressed ramdisks.
+  auto decompress_res = android::Lz4DecompressLegacy(
+      raw_ramdisk_path.c_str(), decompressed.path, offset);
+  if (!decompress_res.ok()) return decompress_res.error();
+  return android::CpioExtract(decompressed.path);
+}
+
 }  // namespace
 
 // From the boot image / partition, extract the ramdisk section, decompress it,
 // and extract from the cpio archive.
 android::base::Result<std::unique_ptr<TemporaryDir>> ExtractRamdiskToDirectory(
-    std::string_view boot_path) {
+    std::string_view boot_path, bool is_x86_64) {
   const auto raw_ramdisk_file = ExtractRamdiskRaw(boot_path);
   if (!raw_ramdisk_file.ok()) return raw_ramdisk_file.error();
 
-  TemporaryFile decompressed;
-  auto decompress_res = android::Lz4DecompressLegacy((*raw_ramdisk_file)->path,
-                                                     decompressed.path);
-  if (!decompress_res.ok()) return decompress_res.error();
-
-  return android::CpioExtract(decompressed.path);
+  return DecompressAndExtractRamdisk((*raw_ramdisk_file)->path, is_x86_64);
 }
 
 // From the vendor_boot image / partition, extract all vendor_ramdisk
 // sections, decompress all ramdisks, and extract from the cpio archives.
 android::base::Result<std::vector<std::unique_ptr<TemporaryDir>>>
-ExtractVendorRamdisks(const std::string &vendor_boot_path) {
+ExtractVendorRamdisks(const std::string &vendor_boot_path, bool is_x86_64) {
   const auto vendor_raw_ramdisk_files =
       ExtractVendorRamdisksRaw(vendor_boot_path);
   if (!vendor_raw_ramdisk_files.ok()) return vendor_raw_ramdisk_files.error();
 
   std::vector<std::unique_ptr<TemporaryDir>> extracted_ramdisks;
   for (const auto &vendor_raw_ramdisk_file : *vendor_raw_ramdisk_files) {
-    TemporaryFile decompressed;
-    // TODO: b/374932907 -- Verify if this assumption is correct,
-    //   if not add logic to support Gzip, or uncompressed ramdisks.
-    auto decompress_res = android::Lz4DecompressLegacy(
-        vendor_raw_ramdisk_file->path, decompressed.path);
-    if (!decompress_res.ok()) return decompress_res.error();
-    auto cpio_extract_res = android::CpioExtract(decompressed.path);
-    if (!cpio_extract_res.ok()) return decompress_res.error();
-    extracted_ramdisks.emplace_back(std::move(*cpio_extract_res));
+    auto res = DecompressAndExtractRamdisk(vendor_raw_ramdisk_file->path, is_x86_64);
+    if (!res.ok()) return res.error();
+    extracted_ramdisks.emplace_back(std::move(*res));
   }
   return extracted_ramdisks;
 }
