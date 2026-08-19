@@ -4,6 +4,9 @@
       "name": "vts_ltp_test_arm",
       "options": [
         {
+          "coverage-flush": "false"
+        },
+        {
           // vts_slow_ltp_tests_arm
           "exclude-filter": "controllers.memcg_regression_32bit"
         },
@@ -130,6 +133,9 @@
       "name": "vts_ltp_test_arm_64",
       "options": [
         {
+          "coverage-flush": "false"
+        },
+        {
           // vts_slow_ltp_tests_arm
           "exclude-filter": "controllers.memcg_regression_64bit"
         },
@@ -249,6 +255,9 @@
     {
       "name": "vts_ltp_test_x86",
       "options": [
+        {
+          "coverage-flush": "false"
+        },
         {
           // vts_slow_ltp_tests_x86
           "exclude-filter": "controllers.memcg_regression_32bit"
@@ -381,6 +390,9 @@
     {
       "name": "vts_ltp_test_x86_64",
       "options": [
+        {
+          "coverage-flush": "false"
+        },
         {
           // vts_slow_ltp_tests_x86
           "exclude-filter": "cve.cve-2011-0999_64bit"
@@ -528,6 +540,9 @@
       "name": "vts_ltp_test_arm",
       "options": [
         {
+          "coverage-flush": "false"
+        },
+        {
           // vts_slow_ltp_tests_arm
           "exclude-filter": "controllers.memcg_regression_32bit"
         },
@@ -654,6 +669,9 @@
       "name": "vts_ltp_test_arm_64",
       "options": [
         {
+          "coverage-flush": "false"
+        },
+        {
           // vts_slow_ltp_tests_arm
           "exclude-filter": "controllers.memcg_regression_64bit"
         },
@@ -773,6 +791,9 @@
     {
       "name": "vts_ltp_test_x86",
       "options": [
+        {
+          "coverage-flush": "false"
+        },
         {
           // vts_slow_ltp_tests_x86
           "exclude-filter": "controllers.memcg_regression_32bit"
@@ -905,6 +926,9 @@
     {
       "name": "vts_ltp_test_x86_64",
       "options": [
+        {
+          "coverage-flush": "false"
+        },
         {
           // vts_slow_ltp_tests_x86
           "exclude-filter": "cve.cve-2011-0999_64bit"
