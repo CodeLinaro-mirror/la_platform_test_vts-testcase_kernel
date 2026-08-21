@@ -81,6 +81,7 @@ DISABLED_TESTS = {
     'syscalls.epoll_pwait05_64bit',  # b/514014833
     'syscalls.epoll_pwait06_32bit',  # b/514008449
     'syscalls.epoll_pwait06_64bit',  # b/514008449
+    'syscalls.inotify09_64bit',  # b/488191585
     'syscalls.io_pgetevents01_32bit',  # b/191247131
     'syscalls.io_pgetevents02_32bit',  # b/191247132
     'syscalls.ioctl_loop01_32bit',  # b/191224819
@@ -145,19 +146,18 @@ DISABLED_TESTS = {
     'syscalls.statx04_64bit',  # b/529378951
     'syscalls.statx07_32bit',  # b/191236106
     'syscalls.statx07_64bit',  # b/191236106
-    'syscalls.unshare05_32bit',  # b/463541890
-    'syscalls.unshare05_64bit',  # b/463541890
     'syscalls.unlink09_32bit',
     'syscalls.unlink09_64bit',
+    'syscalls.unshare05_32bit',  # b/463541890
+    'syscalls.unshare05_64bit',  # b/463541890
     'syscalls.userfaultfd02_32bit', #b/495950032
     'syscalls.userfaultfd02_64bit', #b/495950032
-    'syscalls.userfaultfd04_32bit', #b/503861430
-    'syscalls.userfaultfd04_64bit', #b/503861430
     'syscalls.userfaultfd03_32bit', #b/510124513
     'syscalls.userfaultfd03_64bit', #b/510124513
+    'syscalls.userfaultfd04_32bit', #b/503861430
+    'syscalls.userfaultfd04_64bit', #b/503861430
     'syscalls.userfaultfd05_32bit', #b/495950032
     'syscalls.userfaultfd05_64bit', #b/495950032
-    'syscalls.inotify09_64bit',  # b/488191585
 }
 
 # These tests are only disabled for hwasan
