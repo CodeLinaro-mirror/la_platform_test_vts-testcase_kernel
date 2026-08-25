@@ -27,7 +27,7 @@ from configs import disabled_tests
 from common import filter_utils
 from typing import Set, Optional, List, Callable
 
-ltp_test_template = '        <option name="test-command-line" key="%s" value="&ltp_env;; cd $LTPROOT; %s" />'
+ltp_test_template = '        <option name="test-command-line" key="%s" value="%s; cd $LTPROOT; %s" />'
 
 class LtpTestCases(object):
     """Load a ltp vts testcase definition file and parse it into a generator.
@@ -170,6 +170,29 @@ class LtpTestCases(object):
         mandatory_test_cases = []
         skippable_test_cases = []
         run_script = self.GenerateLtpRunScript(scenario_groups)
+
+        module = 'vts_ltp_test'
+        if arch == 'x86' and n_bit == '64':
+            target = f'{arch}_{n_bit}'
+            module += f'_{arch}_{n_bit}'
+        elif n_bit == '32':
+            target = arch
+            module += f'_{arch}'
+        else:
+            target = f'{arch}{n_bit}'
+            module += f'_{arch}_{n_bit}'
+        if is_low_mem:
+            module += '_lowmem'
+        if is_hwasan:
+            module += '_hwasan'
+
+        ltp_timeout_mul = 4 if is_low_mem or is_hwasan else 2
+        ltp_dir = f'/data/local/tmp/{module}/{target}'
+        ltp_env = (f'export LTPROOT={ltp_dir} LTP_DEV_FS_TYPE=ext4; '
+                   f'export PATH=/system/bin:$LTPROOT TMP=$LTPROOT/tmp; '
+                   f'export TMPBASE=$TMP/tmpbase LTPTMP=$TMP/ltptemp TMPDIR=$TMP/tmpdir; '
+                   f'export LTP_TIMEOUT_MUL={ltp_timeout_mul}')
+
         for line in run_script:
             items = self.ValidateDefinition(line)
             if not items:
@@ -243,34 +266,19 @@ class LtpTestCases(object):
                 # Some test cases contain semicolons in their commands,
                 # and we replace them with &&
                 command = command.replace(';', '&amp;&amp;')
-                # Replace the original command with '/data/local/tmp/ltp'
+                # Replace the original command with '/data/local/tmp/<module>/<target>'
                 # e.g. mm.mmapstress07
-                command = command.replace(ltp_configs.LTPDIR, '&ltp_dir;')
-                ltp_test_line = ltp_test_template % (test_display_name, command)
+                command = command.replace(ltp_configs.LTPDIR, ltp_dir)
+                ltp_test_line = ltp_test_template % (test_display_name, ltp_env, command)
                 if testcase.is_mandatory:
                     mandatory_test_cases.append(ltp_test_line)
                 else:
                     skippable_test_cases.append(ltp_test_line)
 
-        module = 'vts_ltp_test'
-        if arch == 'x86' and n_bit == '64':
-            target = f'{arch}_{n_bit}'
-            module += f'_{arch}_{n_bit}'
-        elif n_bit == '32':
-            target = arch
-            module += f'_{arch}'
-        else:
-            target = f'{arch}{n_bit}'
-            module += f'_{arch}_{n_bit}'
-        if is_low_mem:
-            module += '_lowmem'
-        if is_hwasan:
-            module += '_hwasan'
-
-        ltp_timeout_mul = 4 if is_low_mem or is_hwasan else 2
-
         config_lines = config_lines.format(
             target=target,
+            ltp_dir=ltp_dir,
+            ltp_env=ltp_env,
             module_controller_option=module_controller_option,
             mandatory_test_cases='\n'.join(mandatory_test_cases),
             skippable_test_cases='\n'.join(skippable_test_cases),
