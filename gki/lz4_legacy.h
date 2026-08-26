@@ -23,6 +23,7 @@ namespace android {
 // Decompress a legacy stream.
 // See external/lz4/doc/lz4_Frame_format.md
 android::base::Result<void> Lz4DecompressLegacy(const char* input,
-                                                const char* output);
+                                                const char* output,
+                                                size_t offset = 0);
 
 }  // namespace android
