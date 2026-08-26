@@ -26,11 +26,11 @@ namespace android {
 // From the boot image / partition, extract the ramdisk section, decompress it,
 // and extract from the cpio archive.
 android::base::Result<std::unique_ptr<TemporaryDir>> ExtractRamdiskToDirectory(
-    std::string_view boot_path);
+    std::string_view boot_path, bool is_x86_64 = false);
 
 // From the vendor_boot image / partition, extract all vendor_ramdisk
 // sections, decompress all ramdisks, and extract from the cpio archives.
 android::base::Result<std::vector<std::unique_ptr<TemporaryDir>>>
-ExtractVendorRamdisks(const std::string &vendor_boot_path);
+ExtractVendorRamdisks(const std::string &vendor_boot_path, bool is_x86_64 = false);
 
 }  // namespace android

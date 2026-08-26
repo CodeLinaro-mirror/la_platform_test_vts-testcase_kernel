@@ -28,4 +28,10 @@ namespace android {
 android::base::Result<std::unique_ptr<TemporaryDir>> CpioExtract(
     std::string_view archive_path);
 
+// Returns the byte offset within the file at |raw_ramdisk_path| where the
+// payload following any prepended uncompressed CPIO archive(s) begins.
+// If the file does not start with CPIO magic, returns 0.
+android::base::Result<size_t> GetPrependedCpioSize(
+    std::string_view raw_ramdisk_path);
+
 }  // namespace android
