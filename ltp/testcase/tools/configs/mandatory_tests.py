@@ -3171,6 +3171,8 @@ MANDATORY_TESTS = {
     'syscalls.unshare04_64bit': True,
     'syscalls.userfaultfd01_32bit': False,
     'syscalls.userfaultfd01_64bit': False,
+    'syscalls.userfaultfd03_32bit': False,  #b/510124513
+    'syscalls.userfaultfd03_64bit': False,  #b/510124513
     'syscalls.userfaultfd06_32bit': False,  # b/514013629
     'syscalls.userfaultfd06_64bit': False,  # b/514013629
     'syscalls.userfaultfd07_32bit': False,  # b/545018216
