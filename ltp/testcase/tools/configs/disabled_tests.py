@@ -152,8 +152,6 @@ DISABLED_TESTS = {
     'syscalls.unshare05_64bit',  # b/463541890
     'syscalls.userfaultfd02_32bit', #b/495950032
     'syscalls.userfaultfd02_64bit', #b/495950032
-    'syscalls.userfaultfd03_32bit', #b/510124513
-    'syscalls.userfaultfd03_64bit', #b/510124513
     'syscalls.userfaultfd04_32bit', #b/503861430
     'syscalls.userfaultfd04_64bit', #b/503861430
     'syscalls.userfaultfd05_32bit', #b/495950032
