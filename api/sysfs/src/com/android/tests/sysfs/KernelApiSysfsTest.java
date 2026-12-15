@@ -337,6 +337,9 @@ public class KernelApiSysfsTest extends BaseHostJUnit4Test {
         assumeTrue(kernel_major >= 5);
         assumeTrue(kernel_major > 5 || kernel_minor >= 10);
 
+        assumeTrue("CONFIG_KFENCE not set, skipping the test",
+                "y".equals(getKernelConfigValue("CONFIG_KFENCE")));
+
         String filePath = "/sys/module/kfence/parameters/sample_interval";
         assertTrue("Failed readwrite check of " + filePath,
                 TargetFileUtils.isReadWriteOnly(filePath, getDevice()));
